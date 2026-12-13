@@ -1,0 +1,460 @@
+Return-Path: <bounce-VCSSRZ4YE52E5MQPPKLCINKHLI.500027@bounce.news.aethermarklane.com>
+Received: from hotel.baddomain.com (23-95-222-152-host.colocrossing.com [23.95.222.152] (may be forged))
+	by juliett.baddomain.com (8.18.2/8.18.1) with ESMTPS id 6BC31BVe007941
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Sat, 12 Dec 2026 03:01:12 GMT
+	(envelope-from bounce-VCSSRZ4YE52E5MQPPKLCINKHLI.500027@bounce.news.aethermarklane.com)
+Authentication-Results: juliett.baddomain.com;
+	dkim=pass (2048-bit key; unprotected) header.d=news.aethermarklane.com header.i=contact@news.aethermarklane.com header.b=lNzSrV9N;
+	dkim=pass (2048-bit key; unprotected) header.d=s50.y.mc.salesforce.com header.i=@s50.y.mc.salesforce.com header.b=TM/abWzX
+Received: from mta.news.aethermarklane.com (mta.news.aethermarklane.com [161.71.76.246])
+	by hotel.baddomain.com (8.16.1/8.16.1) with ESMTPS id 6BC318ev188912
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Fri, 11 Dec 2026 21:01:10 -0600
+DKIM-Filter: OpenDKIM Filter v2.11.0 hotel.baddomain.com 6BC318ev188912
+Authentication-Results: hotel.baddomain.com;
+	dkim=pass (2048-bit key, unprotected) header.d=news.aethermarklane.com header.i=contact@news.aethermarklane.com header.a=rsa-sha256 header.s=50dkim1 header.b=lNzSrV9N;
+	dkim=pass (2048-bit key, unprotected) header.d=s50.y.mc.salesforce.com header.i=@s50.y.mc.salesforce.com header.a=rsa-sha256 header.s=fbldkim50 header.b=TM/abWzX
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; s=50dkim1; d=news.aethermarklane.com;
+ h=From:To:Subject:Date:List-Unsubscribe:List-Unsubscribe-Post:MIME-Version:
+ Message-ID:Content-Type; i=contact@news.aethermarklane.com;
+ bh=J2Kjq+8v/Mn9p4yF9+2DewKDsjDbQVUqfCbfWT2rZQw=;
+ b=lNzSrV9NMArCGDLw/CDjt1c36O6osChJo7H36peLd7huueF1iPpBz8SJisbbvdDkziLjWIluXm0h
+   lL9+mTrAGddq+c7yBJRa9OWhXFQJFvafbdZ7yaxzBrdFvhViUVPNrTXi20VCWQMhOG9vdgaumxy+
+   yb8sultVhMaYZZNzCtjtTXqjyCxAKy4EdWU0ZhWZwf2zObaiuF6uI8gSk1biOqnFqwHRRcQWyk1p
+   fFX8IjMxDbUPZXAoC/sdgqqG7P/M6Qyri4ecabBzYY/3eZBuDeJKSyBqKbyN2moLdxgSA0y+3cyh
+   H2i6eKaLpZ6OgXyaoDO3DuQhMTXXmT/2KuFExA==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; s=fbldkim50; d=s50.y.mc.salesforce.com;
+ h=From:To:Subject:Date:List-Unsubscribe:List-Unsubscribe-Post:MIME-Version:
+ Message-ID:Content-Type;
+ bh=J2Kjq+8v/Mn9p4yF9+2DewKDsjDbQVUqfCbfWT2rZQw=;
+ b=TM/abWzXQuAN2kodS99b1rnJTcv0nSLXA+Vm4ObMsbMFlS1vxyHykd5lPb8ZdygKD1xNf+JNUPsQ
+   AqIk8ST4wHDzHfxjAUED4iPnN+GYkHYX6g0mqAe0foRNS97vnNN0sLprvBeoKSemsBPQdKHr1WlI
+   SNtbK6kH9OD9kOO/mxgHPqu5Uka6UP9OnWtMwYgLf/HH+bHDFr4IqBeCMG+hbNJWS61crX9oi+AK
+   23RMZh32D6/+Ooba2w1mSq+CU7NEhwMG9WY47XhnKCQVFe8TKEfyP4DaK8QxtHjbKuD6aUU4F25H
+   17E4vLsOjT9gAsmX1Jr9zjh+3/i1BgMF3QbdJw==
+Received: by mta.news.aethermarklane.com id h3isf639mjcm for <user@example.com>; Sat, 12 Dec 2026 03:01:07 +0000 (envelope-from <bounce-VCSSRZ4YE52E5MQPPKLCINKHLI.500027@bounce.news.aethermarklane.com>)
+From: "Aethermarklane" <contact@news.aethermarklane.com>
+To: <user@example.com>
+Subject: =?UTF-8?B?UG9ydGVyOiDigJxUcnVtcCBUbyBSZXBsYWNlIFUuUy4gRG9sbGFy?=
+ =?UTF-8?B?4oCd?=
+Date: Fri, 11 Dec 2026 21:01:07 -0600
+List-Unsubscribe: <https://click.news.aethermarklane.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MTAwMTI3MDEiLCJzIjoiOTkzOTgzNDAiLCJsaWQiOiIxNDk5IiwiaiI6IjQzMzkyMiIsImpiIjoiMTIwMDMiLCJkIjoiNTAwMDI3In0.RYbJb2n0Uz-iTp_cGed0VYWQa6o4O7pCUG-ePRIGBQg>, <mailto:leave-M4F2FHHCKXBURCQTW3VUXPJ2OU.500027@leave.news.aethermarklane.com>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+MIME-Version: 1.0
+X-SFMC-Stack: 50
+x-job: 510012701_433922
+Message-ID: <f9c5b81a-e5ce-43f5-b0d4-19b67fd2a574@fra3s50mta0113.xt.local>
+Content-Type: multipart/alternative;
+	boundary="lukL6P4fygke=_?:"
+X-Greylist: Sender IP whitelisted, not delayed by milter-greylist-4.6.4 (juliett.baddomain.com [172.31.18.8]); Sat, 12 Dec 2026 03:01:12 +0000 (UTC)
+X-Greylist: Sender passed SPF test, not delayed by milter-greylist-4.6.4 (hotel.baddomain.com [23.95.222.152]); Fri, 11 Dec 2026 21:01:10 -0600 (CST)
+
+This is a multi-part message in MIME format.
+
+--lukL6P4fygke=_?:
+Content-Type: text/plain;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+
+Editor’s Note: Porter Stansberry has just gone 
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem71ewVSY-l0GWrM9ksfIG18HiTkl30vb0BTIWDrtY8ObGBC455j00lwyvwlT4mhNGomWT-Twp3CGpjq34lxThgKksDX99X1IdgDs 
+on record  with the boldest claim of his career: that President Trump is replacing the U.S. dollar, bypassing Congress entirely. If you have savings in the bank or money in the market, get informed now. Porter reveals how this money reset is being assembled in the shadows – and the name and ticker of his No. 1 move to make today, to help you prepare.
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem8CiI6x_oLAk-lHGR7XbXxAJMGUPNVUR2CUHGdXNQzB49ghNh5VzrIyB3V3A7SsEWOZ3hjdCoQiOlbFFoiX4o9AkMpEUW4xH1X6o 
+Watch the full exposé here. 
+
+I don’t know about you…
+
+But it feels to me like our country is dying.
+
+The virtues that built this nation – hard work, thrift, personal responsibility, and sacrifice – have been turned upside down.
+
+The truth is, I barely recognize our country anymore.
+
+Our inner cities have murder rates that would shame a failed state in the Third World.
+
+A generation of adult men are still living in their childhood bedrooms, unable to even imagine starting a family.
+
+More than a million young women are selling themselves to strangers on the internet – and calling it empowerment.
+
+Addiction is everywhere: Gambling. Opioids. Pornography. Debt. All spreading through every zip code in America.
+
+And the price of a decent life – healthy food, a nice car, a good home – has simply become too steep for most hard-working Americans to afford.
+
+It’s a tragedy, playing out in real time.
+
+If you're like me, you've watched all of this unfold and asked yourself one simple question:
+
+What the hell is going on?
+
+Well, more than 15 years ago, I warned that America was heading toward this exact kind of social breakdown.
+
+My viral documentary – The End of America – was seen by around 50 million people…
+
+And in it, I explained that a fundamental flaw at the heart of our financial system had one inevitable conclusion:
+
+The destruction of American life as we know it.
+
+Today, I want to show you why that warning came true…
+
+And, more importantly, what I believe comes next.
+
+But first, we have to understand what brought us here.
+
+The Breakdown
+
+The right blames the collapse of the family and the church.
+
+The left blames capitalism, racism, and inequality.
+
+The TV news blames social media and our failing schools.
+
+What they’re all describing is the smoke, not the fire.
+
+Because I believe there’s a single cause underneath all of it – one unseen, unspoken force that ties together all the madness, the crime, the despair, and the decay. 
+
+Sociologists have a name for it.
+
+But almost no economist on Earth really understands it.
+
+The word is anomie – the breakdown of a society's moral order.
+
+It’s the moment when everything stops making sense, when virtue stops being rewarded, and an entire nation quietly stops believing in the future.
+
+Sound familiar?
+
+But anomie is not a cultural disease. It’s a monetary one.
+
+When a nation’s money becomes worthless… when it intentionally debases its currency… it doesn't just rob its savers, it breaks the invisible contract that holds civilization together.
+
+It breaks the sacred moral promise that hard work, thrift, and sacrifice today will be worth something tomorrow.
+
+Destroy that promise and you destroy the reason to behave and to believe in the future.
+
+It happened in Rome, as emperors clipped the silver from the denarius – and birth rates collapsed, crime soared, and the spectacles grew more depraved by the decade.
+
+It happened in Weimar Germany, as the mark was printed into confetti – and Berlin became the vice capital of Europe almost overnight.
+
+While respectable families sold their furniture, speculators made fortunes by leveraging the cheap money.
+
+Debased money and a debased society are not two stories – they are one story. And, sadly, it is now America’s story.
+
+Because when money stops holding its value, time itself stops feeling valuable. Life feels worthless.
+
+Why work? Why save? Why invest for the future? Why sacrifice for your family or your country – when everything around you says sacrifice is for suckers, and the game is rigged for the people standing next to the money printer?
+
+The young men trapped in their bedrooms understand this, even if they can't articulate it.
+
+So do the workers who quit their jobs to collect a welfare check… the couples who never marry or have kids… the women degrading themselves on OnlyFans… and the millions numbing themselves one scroll and one online bet at a time.
+
+They’re not lazy. They’re not stupid. They are responding – quite rationally – to a currency and a government that has failed them.
+
+Ever since America's money was untethered from anything real, the dollar has lost 88% of its purchasing power.
+
+And in that time the moral fabric of this country has unraveled in lockstep.
+
+That’s not a coincidence, that’s cause and effect.
+
+If you want to rebuild America's culture, you must first rebuild America's money.
+
+Trump’s New Dollar
+
+I know how most people feel about all of this. They’re lost. And they've given up.
+
+They look at the direction we're heading and see an inevitable, unstoppable slide – into moral decay, into financial ruin, into a country that makes them afraid for their children and grandchildren.
+
+They've stopped expecting anyone to fix it. Maybe you have too.
+
+I understand that feeling, but I'm here to tell you it’s wrong.
+
+Because right now, 
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem8VMKF5u9nTTi93oNBFdwA4WBky4RddkyaKDDBVhlAEMJvM73hDAvb62GbNJ7anrJz2r8NiC2FhNYUZvZWSBVQvCkXWyLJfInSuM 
+something remarkable  is in motion that could reverse this destructive slide – the first serious effort in half a century to repair the broken heart of the American monetary system.
+
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem8uQxj3eufQUBnYrWjUjIFkAwm8IKIEy0FbUiGHB51VbCRbMY7AccayZxTilD8HVkzF4QsbkaWw1xRHExcGIpYdI_zLuhRdf6HuY 
+I believe President Trump is attempting to replace the U.S. Dollar .
+
+I don't know if it will work. I don't know if it will come in time.
+
+But I believe the Trump administration is moving heaven and earth to make it happen – mobilizing trillions of dollars, and redrawing the entire architecture of American money in the process.There was no debate in Congress. No vote. And no public announcement. Yet this reset is already underway.
+
+And potentially as soon as this coming December, Trump’s monetary reset could be announced – in all but name – to a gathering of world leaders in Miami.
+
+This has nothing to do with CBDCs, Bitcoin, crypto, or digital money.
+
+But soon, every American could be using Trump’s New Dollar to pay for groceries, gas, medical bills and practically everything else – whether they support it or not.
+
+And as 
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem8zQluQMQoLygpYO3N8O5qg91z3nLI-LRay2TlEYSOYa5h_LftBOc4VHpB7CXyzZ5hvI47iPDUaEl3HUBflfrZbwvn27hT6LMf8Y 
+I’d like to show you , this new monetary system is, in my view, already sending enormous waves of capital into a narrow group of companies and assets – which could create extraordinary returns for those already in position.
+
+The White House calls the initiative behind it a “transformative force for our long-term prosperity.”
+
+And Fortune says what’s unfolding is “the biggest change to the world’s relationship with the dollar” in a generation.
+
+Yet most Americans have no idea it is happening – and are not prepared for it.
+
+And that could be very dangerous – because the last time America reset its money, 52 years ago, it divided the country in two.
+
+In the decades that followed, it’s estimated that America created more than a thousand new millionaires every day.
+
+The greatest fortunes went to those who understood the new rules – and owned the assets the new monetary system rewarded.
+
+But, sadly, countless families were left behind.
+
+They worked hard. They lived within their means. They carefully put money aside for the future.
+
+Yet still, they watched their wages stagnate, their savings steadily hollowed out, and the American Dream move further beyond their reach.
+
+Not because they made foolish decisions. But because nobody told them the rules of money had changed.
+
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem9IcntP00gnvL2Plf07ruawtG3adtBRtAGgyyratw8T-JLdODfRFK2GWhvKc_USCvlz-jOnNRuqTfmLmH_6P95xbycL_rxyoJRVc 
+And now, I believe that same dividing line is being drawn again. 
+
+Which side your family ends up on may depend on what you do with the information I’m putting into your hands today.
+
+In 
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem9cexQPV33fLmcT50IqcwwCeJ-DtFHkJmiWSfgwjQTZAZxz7GuEi8KfWwSQF87Xe-u5ClDflMEN4b9lCCraWfCtgx7R-gp1Nuh70 
+my special broadcast  on Trump’s initiative I explain exactly what it could mean for your savings, your portfolio, and your family’s financial future…
+
+I reveal the companies I believe could create the most wealth as this new monetary order takes hold…
+
+And give you one specific action you can take immediately.
+
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem9l-7F-EtlLXT2X9RJRBbTvhnt3-19EUXgoVUOU-OQXp0dtJEgNGiVrl1IqbfVoOmWbAvTr5qdXV9g2H6uNV63A-ZpOf3wfWBemE 
+Everything you need to know is right here.  
+
+https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem95dzfS82JKR7vXwCf9XLz7BaGiiPYWZMvn0ff5fRDjqsYifqCguxW5Z5lHNTpuXqXitLjABjNc1I9GvhV8VbRTc0PzwrD-L4TrQ 
+
+Good investing,
+
+Porter Stansberry
+
+This ad is sent on behalf of Porter & Co. 1001 Cathedral Street, Fourth Floor, Baltimore, Maryland 21201. If you’re not interested in this opportunity, please click unsubscribe below and remove yourself from these offers.
+
+
+ Trading involves risk. The information provided by Aethermarklane is for informational and educational purposes only and does NOT constitute trading or investment advice. Aethermarklane, its Editors, Publisher, and affiliates make no guarantee regarding any results that may be obtained from the information provided. Past performance is no guarantee of future results. Recipients are responsible for conducting their own research and due diligence before making any trading, investment, or purchasing decisions and assume full responsibility for any actions taken based on information provided by Aethermarklane.
+
+
+
+ If you would like to unsubscribe from receiving offers, click the link below.
+
+
+This email was sent by: ⠀⠀⠀
+Al Jerozolimskie 85 Warsaw, Mazowieckie, 02-001, PL
+https://click.news.aethermarklane.com/profile_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJQQyIsInMiOjUwfQAyAAAAAAML1qem-F3jugWVLB4x7ijxKfE7VaMOuuZD9mOcP-2GEEtOQDfqXNitIoVkRXtqUvJs1kKnTuezZecnrMofORhntcgUN3-5apg7D-jXymsQuY2atnk1b-hb 
+Update Profile 
+https://click.news.aethermarklane.com/unsub_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJVQyIsInMiOjUwfQAyAAAAAAML1qem-ZNQQssu0ilPbhkKMuzLLtG9MuXaXvu5im3A-MgIXYDQuoe_si63pnBBmh5G7_GjfxGX8g3RiPupl-7tEj9yvwuhImkGfZTcIcENxA0Jqq9X3dJ42Hw 
+Unsubscribe 
+https://click.news.aethermarklane.com/subscription_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJTQyIsInMiOjUwfQAyAAAAAAML1qem-mEJM2PxCSNV0cho1WJbNhx7JSm9IWrD0UKF2voKFMh9UPKnuvnOw_APY16hv07Fjlk6A_Cs7UMOR4zbiKsoFobVF3Kvin-1IEkqQsdcGuOutnfg 
+Manage Subscriptions 
+
+
+--lukL6P4fygke=_?:
+Content-Type: text/html;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml">
+<head><!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]--><meta content="text/html; charset=utf-8" http-equiv="Content-Type"/><meta content="width=device-width" name="viewport"/><!--[if !mso]>  <meta content="IE=edge" http-equiv="X-UA-Compatible" /><!--<![endif]-->
+<title></title>
+<!--[if !mso]><!--<![endif]-->
+<style type="text/css">body {
+   margin: 0;
+   padding: 0;
+  }
+
+  table,
+  td,
+  tr {
+   vertical-align: top;
+   border-collapse: collapse;
+  }
+
+  * {
+   line-height: inherit;
+  }
+
+  a[x-apple-data-detectors=true] {
+   color: inherit !important;
+   text-decoration: none !important;
+  }
+	</style>
+<style id="media-query" type="text/css">@media (max-width: 520px) {
+
+   .block-grid,
+   .col {
+    min-width: 320px !important;
+    max-width: 100% !important;
+    display: block !important;
+   }
+
+   .block-grid {
+    width: 100% !important;
+   }
+
+   .col {
+    width: 100% !important;
+   }
+
+   .col_cont {
+    margin: 0 auto;
+   }
+
+   img.fullwidth,
+   img.fullwidthOnMobile {
+    max-width: 100% !important;
+   }
+
+   .no-stack .col {
+    min-width: 0 !important;
+    display: table-cell !important;
+   }
+
+   .no-stack.two-up .col {
+    width: 50% !important;
+   }
+
+   .no-stack .col.num2 {
+    width: 16.6% !important;
+   }
+
+   .no-stack .col.num3 {
+    width: 25% !important;
+   }
+
+   .no-stack .col.num4 {
+    width: 33% !important;
+   }
+
+   .no-stack .col.num5 {
+    width: 41.6% !important;
+   }
+
+   .no-stack .col.num6 {
+    width: 50% !important;
+   }
+
+   .no-stack .col.num7 {
+    width: 58.3% !important;
+   }
+
+   .no-stack .col.num8 {
+    width: 66.6% !important;
+   }
+
+   .no-stack .col.num9 {
+    width: 75% !important;
+   }
+
+   .no-stack .col.num10 {
+    width: 83.3% !important;
+   }
+
+   .video-block {
+    max-width: none !important;
+   }
+
+   .mobile_hide {
+    min-height: 0px;
+    max-height: 0px;
+    max-width: 0px;
+    display: none;
+    overflow: hidden;
+    font-size: 0px;
+   }
+
+   .desktop_hide {
+    display: block !important;
+    max-height: none !important;
+   }
+  }
+	</style>
+</head>
+<body class="clean-body" style="margin: 0; padding: 0; -webkit-text-size-adjust: 100%; background-color: #FFFFFF;"><style type="text/css">
+div.preheader 
+{ display: none !important; } 
+</style>
+<div class="preheader" style="font-size: 1px; display: none !important;">Nothing is ‘normal’ anymore</div><!--[if IE]><div class="ie-browser"><![endif]-->
+<table bgcolor="#FFFFFF" cellpadding="0" cellspacing="0" class="nl-container" role="presentation" style="table-layout: fixed; vertical-align: top; min-width: 320px; border-spacing: 0; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #FFFFFF; width: 100%;" valign="top" width="100%">
+<tbody>
+<tr style="vertical-align: top;" valign="top">
+<td style="word-break: break-word; vertical-align: top;" valign="top"><!--[if (mso)|(IE)]><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="background-color:#FFFFFF"><![endif]-->
+<div style="background-color:transparent;">
+<div class="block-grid" style="min-width: 320px; max-width: 500px; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; Margin: 0 auto; background-color: transparent;">
+<div style="border-collapse: collapse;display: table;width: 100%;background-color:transparent;"><!--[if (mso)|(IE)]><table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:transparent;"><tr><td align="center"><table cellpadding="0" cellspacing="0" border="0" style="width:500px"><tr class="layout-full-width" style="background-color:transparent"><![endif]--><!--[if (mso)|(IE)]><td align="center" width="500" style="background-color:transparent;width:500px; border-top: 0px solid transparent; border-left: 0px solid transparent; border-bottom: 0px solid transparent; border-right: 0px solid transparent;" valign="top"><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="padding-right: 0px; padding-left: 0px; padding-top:5px; padding-bottom:5px;"><![endif]-->
+<div class="col num12" style="min-width: 320px; max-width: 500px; display: table-cell; vertical-align: top; width: 500px;">
+<div class="col_cont" style="width:100% !important;"><!--[if (!mso)&(!IE)]>    <div style="border-top:0px solid transparent; border-left:0px solid transparent; border-bottom:0px solid transparent; border-right:0px solid transparent; padding-top:5px; padding-bottom:5px; padding-right: 0px; padding-left: 0px;"><!--<![endif]--><!--[if mso]><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding-right: 10px; padding-left: 10px; padding-top: 10px; padding-bottom: 10px; font-family: Verdana, sans-serif"><![endif]-->
+<div style="color:#393d47;font-family:Verdana, Geneva, sans-serif;line-height:1.5;padding-top:10px;padding-right:10px;padding-bottom:10px;padding-left:10px;">
+<div class="txtTinyMce-wrapper" style="font-size: 12px; line-height: 1.5; font-family: Verdana, Geneva, sans-serif; color: #393d47; mso-line-height-alt: 18px;">
+<hr/><p style="margin: 0; line-height: 1.5; word-break: break-word; text-align: justify; font-family: Verdana, Geneva, sans-serif; font-size: 12px; mso-line-height-alt: 18px; margin-top: 0; margin-bottom: 0;"><b>Editor’s Note:</b> Porter Stansberry has just gone <a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem4ph5znh2cf_4lzpkyKcJ95Rr0Ib0PaBr52dn5kTuYRak0ktdWv4LjawwDmLvPvsz7efJiHRbZ4qPGCYBzWa70AceqypeQyfYRos">on record</a> with the boldest claim of his career: that President Trump is replacing the U.S. dollar, bypassing Congress entirely. <br/>If you have savings in the bank or money in the market, get informed now. Porter reveals how this money reset is being assembled in the shadows – and the name and ticker of his No. 1 move to make today, to help you prepare.<br/>
+<a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem45_uOy_dvUwbsay801dwjxGAPwWZFLShGN3ojPz8bRC2yVhpuTzs311NsGnldDRDkX79Bqqz3PaheJaopd1FVZHCqCVyBslmjlg">Watch the full exposé here.</a></p>
+<hr/><p style="font-family: Verdana; font-size: 16px; text-align: justify;">I don’t know about you…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">But it feels to me like our country is dying.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The virtues that built this nation – hard work, thrift, personal responsibility, and sacrifice – have been turned upside down.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The truth is, I barely recognize our country anymore.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Our inner cities have murder rates that would shame a failed state in the Third World.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">A generation of adult men are still living in their childhood bedrooms, unable to even imagine starting a family.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">More than a million young women are selling themselves to strangers on the internet – and calling it empowerment.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Addiction is everywhere: Gambling. Opioids. Pornography. Debt. All spreading through every zip code in America.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And the price of a decent life – healthy food, a nice car, a good home – has simply become too steep for most hard-working Americans to afford.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">It’s a tragedy, playing out in real time.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">If you're like me, you've watched all of this unfold and asked yourself one simple question:</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><em>What the hell is going on?</em></p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Well, more than 15 years ago, I warned that America was heading toward this exact kind of social breakdown.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">My viral documentary – <em>The End of America</em> – was seen by around 50 million people…</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">And in it, I explained that a fundamental flaw at the heart of our financial system had one inevitable conclusion:</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The destruction of American life as we know it.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Today, I want to show you why that warning came true…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And, more importantly, what I believe comes next.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">But first, we have to understand what brought us here.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><b>The Breakdown</b></p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">The right blames the collapse of the family and the church.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The left blames capitalism, racism, and inequality.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The TV news blames social media and our failing schools.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">What they’re all describing is the smoke, not the fire.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><b>Because I believe there’s a single cause underneath all of it – one unseen, unspoken force that ties together all the madness, the crime, the despair, and the decay. </b></p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Sociologists have a name for it.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">But almost no economist on Earth really understands it.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The word is anomie – the breakdown of a society's moral order.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">It’s the moment when everything stops making sense, when virtue stops being rewarded, and an entire nation quietly stops believing in the future.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Sound familiar?</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">But anomie is not a cultural disease. It’s a monetary one.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">When a nation’s money becomes worthless… when it intentionally debases its currency… it doesn't just rob its savers, it breaks the invisible contract that holds civilization together.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">It breaks the sacred moral promise that hard work, thrift, and sacrifice today will be worth something tomorrow.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Destroy that promise and you destroy the reason to behave and to believe in the future.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">It happened in Rome, as emperors clipped the silver from the denarius – and birth rates collapsed, crime soared, and the spectacles grew more depraved by the decade.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">It happened in Weimar Germany, as the mark was printed into confetti – and Berlin became the vice capital of Europe almost overnight.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">While respectable families sold their furniture, speculators made fortunes by leveraging the cheap money.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Debased money and a debased society are not two stories – they are one story. And, sadly, it is now America’s story.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Because when money stops holding its value, time itself stops feeling valuable. Life feels worthless.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Why work? Why save? Why invest for the future? Why sacrifice for your family or your country – when everything around you says sacrifice is for suckers, and the game is rigged for the people standing next to the money printer?</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">The young men trapped in their bedrooms understand this, even if they can't articulate it.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">So do the workers who quit their jobs to collect a welfare check… the couples who never marry or have kids… the women degrading themselves on OnlyFans… and the millions numbing themselves one scroll and one online bet at a time.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">They’re not lazy. They’re not stupid. They are responding – quite rationally – to a currency and a government that has failed them.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Ever since America's money was untethered from anything real, the dollar has lost 88% of its purchasing power.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And in that time the moral fabric of this country has unraveled in lockstep.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">That’s not a coincidence, that’s cause and effect.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">If you want to rebuild America's culture, you must first rebuild America's money.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><b>Trump’s New Dollar</b></p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">I know how most people feel about all of this. They’re lost. And they've given up.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">They look at the direction we're heading and see an inevitable, unstoppable slide – into moral decay, into financial ruin, into a country that makes them afraid for their children and grandchildren.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">They've stopped expecting anyone to fix it. Maybe you have too.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">I understand that feeling, but I'm here to tell you it’s wrong.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Because right now, 
+<a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem5MtpGCcOvHTetPMTcFQs5egUv8nvAuaCuBPFHkg83CpQ-94eDMnc1SFlPa_6Qat1AlgKCV_WPCV7MIOyuiefSZzx-VBUjaK6YNU" style="color: #1a5dab; text-decoration: underline;">something remarkable</a> is in motion that could reverse this destructive slide – the first serious effort in half a century to repair the broken heart of the American monetary system.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem5b9nlKRjaTytAZ0dzC1qmw_V7QGhq9pzbBHD5Md7dMYFa0csVlxUC7FDD6uMGE_cruS4BXMJafC2b-m1eUh-wy3z4X97LG-xtzQ" style="color: #1a5dab; text-decoration: underline;">I believe President Trump is attempting to replace the U.S. Dollar</a>.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">I don't know if it will work. I don't know if it will come in time.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">But I believe the Trump administration is moving heaven and earth to make it happen – mobilizing trillions of dollars, and redrawing the entire architecture of American money in the process.<br/>There was no debate in Congress. No vote. And no public announcement. <br/>Yet this reset is already underway.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And potentially as soon as this coming December, Trump’s monetary reset could be announced – in all but name – to a gathering of world leaders in Miami.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">This has nothing to do with CBDCs, Bitcoin, crypto, or digital money.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">But soon, every American could be using Trump’s New Dollar to pay for groceries, gas, medical bills and practically everything else – whether they support it or not.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And as <a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem5pgLy1S0HfKUXI8YwWcFLE47li1HIPg3py8c_JauzmaeGaH0JkJDpVz_SRzjMX_IDr5w6dN6bUZX_TuJ64prkZFsX8NMLU6J4Is" style="color: #1a5dab; text-decoration: underline;">I’d like to show you</a>, this new monetary system is, in my view, already sending enormous waves of capital into a narrow group of companies and assets – which could create extraordinary returns for those already in position.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">The White House calls the initiative behind it a “transformative force for our long-term prosperity.”</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And <em>Fortune</em> says what’s unfolding is “the biggest change to the world’s relationship with the dollar” in a generation.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Yet most Americans have no idea it is happening – and are not prepared for it.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And that could be very dangerous – because the last time America reset its money, 52 years ago, it divided the country in two.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">In the decades that followed, it’s estimated that America created more than a thousand new millionaires every day.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">The greatest fortunes went to those who understood the new rules – and owned the assets the new monetary system rewarded.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">But, sadly, countless families were left behind.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">They worked hard. They lived within their means. They carefully put money aside for the future.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Yet still, they watched their wages stagnate, their savings steadily hollowed out, and the American Dream move further beyond their reach.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Not because they made foolish decisions. But because nobody told them the rules of money had changed.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem5yYOcMfQi0sQs9z7r0CodqLRAZstKgXdL31VIaQ6_CPbTLzpWUjqMVVB80Y4vtk_mYTj7f1-W1t2OGl6tTq9FkCyR2MRcWg_Pmk" style="color: #1a5dab; text-decoration: underline;">And now, I believe that same dividing line is being drawn again.</a></p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Which side your family ends up on may depend on what you do with the information I’m putting into your hands today.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">In <a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem6Hh7A6kkXmh1GihfXteuRtEnE6NUWQXRiDHddG5ypAWSvKFf7CfoRv029jOi0zl6YglmWft8LNO41BgAJw1wgfck_-wU_fOjU8s" style="color: #1a5dab; text-decoration: underline;">my special broadcast</a> on Trump’s initiative I explain exactly what it could mean for your savings, your portfolio, and your family’s financial future…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">I reveal the companies I believe could create the most wealth as this new monetary order takes hold…</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">And give you one specific action you can take immediately.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem6T-_znV12wycYsh2IBounq2cy8YExL1-F1xYen6cQwzbcJxGTI4OiA-O064PzOcMq_KB5OYLNUkiRjJMuGGZwXJbtzatMTBuzCM" style="color: #1a5dab; text-decoration: underline;">Everything you need to know is right here. </a></p><p style="font-family: Verdana; font-size: 16px; text-align: justify;"><a href="https://click.news.aethermarklane.com/?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem6uW8xZIrvJQ4XzFGyliMIquYNUSJY8Z9eULfu7SxUqvabsl7StsOicUSnFAq6VY__96qtATfgtmvpuPCFF1v68xHqYcHYyHg5PQ"><img height="351" src="https://dxi7l1ul0drll.cloudfront.net/image/PorTrNeDo/PorTrNeDo_33.jpg" style="width: 90%; height: auto; display: block; margin: 0 auto; border-radius: 6px;" width="624"/>
+</a></p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Good investing,</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Porter Stansberry</p><p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<div style="color:#393d47;font-family:Verdana, Geneva, sans-serif;line-height:1.5;padding-top:10px;padding-right:10px;padding-bottom:10px;padding-left:10px;">
+<div class="txtTinyMce-wrapper" style="font-size: 12px; line-height: 1.5; font-family: Verdana, Geneva, sans-serif; color: #393d47; mso-line-height-alt: 18px;">
+<p style="margin: 0; text-align: justify; line-height: 1.5; word-break: break-word; font-size: 10px; font-family: Verdana, Geneva, sans-serif; mso-line-height-alt: 15px; margin-top: 0; margin-bottom: 0;">This ad is sent on behalf of Porter &amp; Co. 1001 Cathedral Street, Fourth Floor, Baltimore, Maryland 21201. If you’re not interested in this opportunity, please click unsubscribe below and remove yourself from these offers.</p>
+<!-- Footer placeholder -->
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; text-align: justify;"> </p>
+<div style="font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; color: #393d47; text-align: justify; margin: 0; padding: 0;">
+    Trading involves risk. The information provided by Aethermarklane is for informational and educational purposes only and does NOT constitute trading or investment advice. Aethermarklane, its Editors, Publisher, and affiliates make no guarantee regarding any results that may be obtained from the information provided. Past performance is no guarantee of future results. Recipients are responsible for conducting their own research and due diligence before making any trading, investment, or purchasing decisions and assume full responsibility for any actions taken based on information provided by Aethermarklane.
+</div>
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; text-align: justify;"> </p>
+<p style="margin: 0; line-height: 1.5; word-break: break-word; text-align: center; font-family: Verdana, Geneva, sans-serif; font-size: 10px; mso-line-height-alt: 15px;">
+    If you would like to unsubscribe from receiving offers, click the link below.
+</p>
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px;"> </p>
+</div>
+</div>
+<!--[if mso]></td></tr></table><![endif]-->
+<div style="font-size:16px;text-align:center;font-family:Arial, Helvetica Neue, Helvetica, sans-serif">
+<div class="our-class" style="text-align: center;"><span style="font-size:9px;"><span style="font-family:verdana,geneva,sans-serif;">This email was sent by: <b>⠀⠀⠀</b><br/>
+			Al Jerozolimskie 85 Warsaw, Mazowieckie, 02-001, PL<br/>
+<a href="https://click.news.aethermarklane.com/profile_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJQQyIsInMiOjUwfQAyAAAAAAML1qem61HqlbXp_w_ZcRm_GYPrChWnaGnIH2qNFPOI2HhNksbPuxxK1EplbDiqZLrRZmBlKgjTZV0Xuo24yUwSdT03d8i1oSSG3RxxfssKys6AFQBGghWm">Update Profile</a><br/>
+<a href="https://click.news.aethermarklane.com/unsub_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJVQyIsInMiOjUwfQAyAAAAAAML1qem7HMkap4NnAjbraJUAfie12rEBG_bk6YpQgegGtjcnH885c1Q-9XTDYz84nC5heF1jbQl_V_T8Yf6Zi7JlVP4mE2RCnGbNYpmP-mN6xA6d8j7Ov4MsOA">Unsubscribe</a><br/>
+<a href="https://click.news.aethermarklane.com/subscription_center.aspx?qs=ACN7ImQiOjUwODgsInQiOjIyOTEsInAiOiJTQyIsInMiOjUwfQAyAAAAAAML1qem7fys0HYknNtK0WMqYtj9JphYXhLSVmf3Q7UiCnQCdM6ft1ZcFG4I7ZmGBqbBHnK6nKjmG9TY5UBxa81JjlcwYrDbJMbPknJxZGnIxWQAjo82Knb-">Manage Subscriptions</a></span></span></div>
+</div>
+<!--[if (!mso)&(!IE)]></div>    <!--<![endif]--></div>
+</div>
+<!--[if (mso)|(IE)]></td></tr></table><![endif]--><!--[if (mso)|(IE)]></td></tr></table></td></tr></table><![endif]--></div>
+</div>
+</div>
+<!--[if (mso)|(IE)]></td></tr></table><![endif]--></div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!--[if (IE)]></div><![endif]--><img src="https://click.news.aethermarklane.com/open.aspx?qs=ABp7ImQiOjUwODgsInQiOjIyOTEsInMiOjUwfQAyAAAAAAML1qem7vkOFvCJpho0QGBknKhAQ-A-1YmLREFEmL9zbVcoCjtqMKOLj_gpcJPDHYmvr0d1kOAZ4CxwbM0Mib0_35SKgg&d=500027&bmt=0" width="1" height="1" alt=""></custom></body>
+</html>
+
+--lukL6P4fygke=_?:--
+
+

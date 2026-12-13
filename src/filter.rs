@@ -289,6 +289,79 @@ fn match_only_pattern(pattern: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
+/// Where a message entered our mail servers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MailOrigin {
+    /// Submitted locally or relayed only between our servers
+    Internal,
+    /// Received from this outside address
+    External(std::net::IpAddr),
+    /// No hop recorded by our servers
+    Unknown,
+}
+
+/// One Received hop: the receiving host, the connecting address the receiving MTA
+/// recorded, and how the message was submitted.
+#[derive(Debug, PartialEq)]
+struct ReceivedHop {
+    by: String,
+    ip: Option<std::net::IpAddr>,
+    authenticated: bool,
+    local_submission: bool,
+}
+
+/// Split concatenated, lowercased Received headers into hops (most recent first).
+///
+/// The address is taken from the MTA's TCP-info comment after the HELO name
+/// (`from helo (rdns [ip]) by host`), never from the HELO name itself.
+fn received_hops(received: &str) -> Vec<ReceivedHop> {
+    let starts: Vec<usize> = crate::static_regex!(r"(?:^|\s)from\s")
+        .find_iter(received)
+        .map(|m| m.end())
+        .collect();
+    let mut hops = Vec::new();
+    for (i, &start) in starts.iter().enumerate() {
+        let end = starts.get(i + 1).copied().unwrap_or(received.len());
+        let chunk = &received[start..end];
+        let Some(by) = crate::static_regex!(r"\bby\s+([^\s;()]+)")
+            .captures(chunk)
+            .map(|c| c[1].to_string())
+        else {
+            continue;
+        };
+        // TCP-info: the parenthesized comment right after the HELO name, which may
+        // itself contain a nested "(may be forged)"
+        let after_helo = chunk
+            .split_once(char::is_whitespace)
+            .map_or("", |(_, rest)| rest)
+            .trim_start();
+        let ip = after_helo.strip_prefix('(').and_then(|rest| {
+            let mut depth = 1;
+            let close = rest.char_indices().find_map(|(i, c)| {
+                match c {
+                    '(' => depth += 1,
+                    ')' => depth -= 1,
+                    _ => {}
+                }
+                (depth == 0).then_some(i)
+            })?;
+            crate::static_regex!(r"\[(?:ipv6:)?([0-9a-f.:]+)\]")
+                .captures_iter(&rest[..close])
+                .last()
+                .and_then(|c| c[1].parse().ok())
+        });
+        hops.push(ReceivedHop {
+            by,
+            ip,
+            authenticated: crate::static_regex!(r"\bwith\s+e?smtpsa?\b")
+                .find(chunk)
+                .is_some_and(|m| m.as_str().ends_with('a')),
+            local_submission: chunk.contains("@localhost)"),
+        });
+    }
+    hops
+}
+
 /// Built-in rules that match ordinary billing and receipt wording. They are skipped
 /// for an established sender signing its own mail, which sends exactly this wording.
 const BILLING_WORDING_RULES: &[&str] = &[
@@ -2317,7 +2390,16 @@ impl FilterEngine {
         let is_legitimate_business = self.is_legitimate_business_email(&context);
 
         // Check if this is from the same server FIRST - but still allow user forwarding analysis
-        let is_same_server = self.is_same_server_email(&context);
+        let is_same_server = self.is_same_server_email(&context).await;
+
+        // Mail claiming our own domain as sender that entered from an outside host
+        let own_domain_spoof = match Self::sender_in_our_domain(&context) {
+            Some(domain) => match self.mail_origin(&context).await {
+                MailOrigin::External(ip) => Some((domain, ip)),
+                _ => None,
+            },
+            None => None,
+        };
         if is_same_server {
             log::info!(
                 "Same server email detected - checking for user forwarding before accepting"
@@ -3056,8 +3138,14 @@ impl FilterEngine {
             );
         }
 
-        let (anomaly_score, anomaly_findings) =
+        let (mut anomaly_score, mut anomaly_findings) =
             self.delivery_anomaly_score(&context_with_attachments);
+        if let Some((domain, ip)) = &own_domain_spoof {
+            anomaly_score += 150;
+            anomaly_findings.push(format!(
+                "sender in our own domain {domain} sent from outside host {ip}"
+            ));
+        }
         if anomaly_score > 0 {
             total_score += anomaly_score;
             scoring_rules.push(format!(
@@ -3815,10 +3903,10 @@ impl FilterEngine {
                         // (-30) bonuses otherwise cancel the content score and let it
                         // through. Generalizes across ESP-infrastructure and
                         // perfect-authentication trust rules.
-                        let has_health_vsl_content = ca_result
-                            .evidence
-                            .iter()
-                            .any(|e| e.contains("Health-supplement VSL/affiliate marketing"));
+                        let has_health_vsl_content = ca_result.evidence.iter().any(|e| {
+                            e.contains("Health-supplement VSL/affiliate marketing")
+                                || e.contains("Financial-promotion VSL")
+                        });
                         // A domain registered within the last year signing its own mail
                         // proves nothing: that's the throwaway-domain phishing setup.
                         let young_sender_domain = context_with_attachments
@@ -5195,6 +5283,24 @@ impl FilterEngine {
                     "personal {from_host} sender with a List-Unsubscribe on {host}"
                 ));
             }
+        }
+
+        // An empty probe: list-mail headers on a message with no subject and no content
+        // (spammers send these to check which addresses are live)
+        let has_list_headers = context.headers.contains_key("list-unsubscribe")
+            || context.headers.contains_key("list-id");
+        let subject_empty = context
+            .subject
+            .as_deref()
+            .is_none_or(|s| s.trim().is_empty());
+        let body_chars = RE_HTML_TAGS
+            .replace_all(body, " ")
+            .chars()
+            .filter(|c| c.is_alphanumeric())
+            .count();
+        if has_list_headers && subject_empty && body_chars < 10 && context.attachments.is_empty() {
+            score += 60;
+            findings.push("list mail with no subject and no content".to_string());
         }
 
         // MIME structures no mail client produces
@@ -10535,117 +10641,133 @@ impl FilterEngine {
     }
 
     /// Check if this email is from the same server (internal forwarding)
-    fn is_same_server_email(&self, context: &MailContext) -> bool {
+    /// Where the message entered our mail servers, judged by the addresses our MTAs
+    /// recorded in Received headers. HELO names are chosen by the sender and are never
+    /// trusted: `from [10.88.0.4] (host.example [35.189.242.240])` comes from
+    /// 35.189.242.240.
+    async fn mail_origin(&self, context: &MailContext) -> MailOrigin {
+        const OUR_HOSTS: &[&str] = &["hotel.baddomain.com", "juliett.baddomain.com"];
+        let received = context
+            .headers
+            .get("received")
+            .or_else(|| context.headers.get("Received"))
+            .map(|s| s.to_lowercase())
+            .unwrap_or_default();
+
+        // Addresses our own servers connect from
+        let mut our_ips: Vec<std::net::IpAddr> = Vec::new();
+        if let Some(resolver) = self.dns_resolver().await {
+            for host in OUR_HOSTS {
+                if let Ok(Ok(ips)) =
+                    tokio::time::timeout(Duration::from_secs(3), resolver.lookup_ip(*host)).await
+                {
+                    our_ips.extend(ips.iter());
+                }
+            }
+        }
+        let trusted_ip = |ip: &std::net::IpAddr| {
+            ip.is_loopback()
+                || match ip {
+                    std::net::IpAddr::V4(v4) => v4.is_private(),
+                    std::net::IpAddr::V6(v6) => (v6.segments()[0] & 0xfe00) == 0xfc00,
+                }
+                || our_ips.contains(ip)
+        };
+
+        // Hops in header order (most recent first)
+        let mut saw_our_hop = false;
+        for hop in received_hops(&received) {
+            if !OUR_HOSTS.contains(&hop.by.as_str()) {
+                continue;
+            }
+            saw_our_hop = true;
+            match hop.ip {
+                Some(ip) if trusted_ip(&ip) || hop.authenticated => continue,
+                Some(ip) => return MailOrigin::External(ip),
+                None if hop.local_submission => return MailOrigin::Internal,
+                None => continue,
+            }
+        }
+        if saw_our_hop {
+            return MailOrigin::Internal;
+        }
+        // Local submission only (`(from root@localhost) by hotel...`): our MTA records no
+        // connecting host because there was none. Mail that arrived over SMTP always has
+        // a hop with an address, so this can't be claimed from outside.
+        let local = crate::static_regex!(r"\(from [^()\s]+@localhost\)\s+by\s+([^\s;()]+)");
+        if local
+            .captures_iter(&received)
+            .any(|c| OUR_HOSTS.contains(&&c[1]))
+        {
+            MailOrigin::Internal
+        } else {
+            MailOrigin::Unknown
+        }
+    }
+
+    /// Whether the envelope sender is in our own domain.
+    fn sender_in_our_domain(context: &MailContext) -> Option<String> {
+        let return_path = context
+            .headers
+            .get("Return-Path")
+            .or_else(|| context.headers.get("return-path"))?;
+        let domain = return_path
+            .rsplit('@')
+            .next()?
+            .trim_end_matches('>')
+            .trim()
+            .to_lowercase();
+        (domain == "baddomain.com" || domain.ends_with(".baddomain.com")).then_some(domain)
+    }
+
+    async fn is_same_server_email(&self, context: &MailContext) -> bool {
         // Check if same-server detection is enabled
         if !self.same_server_detection_enabled {
             return false;
         }
 
         // Use Return-Path (envelope sender) for actual sender verification, not spoofable From header
-        let actual_sender_domain = if let Some(return_path) = context
-            .headers
-            .get("Return-Path")
-            .or_else(|| context.headers.get("return-path"))
-        {
-            // Extract domain from Return-Path: <user@domain.com>
-            if let Some(at_pos) = return_path.rfind('@') {
-                let after_at = &return_path[at_pos + 1..];
-                if let Some(end_pos) = after_at.find('>') {
-                    after_at[..end_pos].trim().to_lowercase()
-                } else {
-                    after_at.trim().to_lowercase()
-                }
-            } else {
-                String::new()
-            }
-        } else {
-            String::new()
+        let Some(actual_sender_domain) = Self::sender_in_our_domain(context) else {
+            return false;
         };
 
         // Get recipient domain from headers or context
-        let recipient_domain = if let Some(to_header) = context
+        let recipient_domain = context
             .headers
             .get("To")
             .or_else(|| context.headers.get("to"))
-        {
-            // Extract domain from To header
-            if let Some(at_pos) = to_header.rfind('@') {
-                let domain_part = &to_header[at_pos + 1..];
-                // Remove any trailing > or whitespace
-                domain_part.trim_end_matches('>').trim().to_lowercase()
-            } else {
-                String::new()
-            }
-        } else {
-            String::new()
-        };
+            .and_then(|to| to.rfind('@').map(|at| to[at + 1..].to_string()))
+            .map(|d| d.trim_end_matches('>').trim().to_lowercase())
+            .unwrap_or_default();
 
         // Only accept as same server if Return-Path domain matches recipient domain.
         // Allow subdomains of the recipient domain (e.g. root@juliett.baddomain.com
         // delivering to mstowe@baddomain.com for system/cron mail).
-        let domains_match = !actual_sender_domain.is_empty()
-            && !recipient_domain.is_empty()
+        let domains_match = !recipient_domain.is_empty()
             && (actual_sender_domain == recipient_domain
                 || actual_sender_domain.ends_with(&format!(".{}", recipient_domain)));
-        if domains_match {
-            // Additional validation: check if this is actually from our server infrastructure
-            let legitimate_server_domains = ["baddomain.com"];
-            let matches_legitimate = legitimate_server_domains.iter().any(|d| {
-                actual_sender_domain == *d || actual_sender_domain.ends_with(&format!(".{}", d))
-            });
-            if matches_legitimate {
-                // Verify the email actually came from our own server, not spoofed externally
-                // Check the Received headers for the original connecting host
-                let received = context
-                    .headers
-                    .get("received")
-                    .or_else(|| context.headers.get("Received"))
-                    .map(|s| s.to_lowercase())
-                    .unwrap_or_default();
-                let trusted_hosts = [
-                    "hotel.baddomain.com",
-                    "juliett.baddomain.com",
-                    "localhost",
-                    "127.0.0.1",
-                    "[10.",
-                    "[192.168.",
-                    "[172.16.",
-                ];
-                // Find the LAST "from" in Received (original source)
-                if let Some(last_from) = received.rfind("from ") {
-                    let from_part = &received[last_from + 5..];
-                    let connecting_host = from_part
-                        .split(|c: char| c.is_whitespace() || c == '(')
-                        .next()
-                        .unwrap_or("");
-                    // Check for authenticated submission (ESMTPSA)
-                    let is_authenticated = received.contains("esmtpsa");
-                    // Check for local submission: "(from user@localhost)" or "from localhost"
-                    let is_local_submission = received.contains("@localhost")
-                        || received.contains("from localhost")
-                        || received.contains("[127.0.0.1]");
-                    let is_trusted = trusted_hosts.iter().any(|h| connecting_host.contains(h))
-                        || is_authenticated
-                        || is_local_submission;
-                    if !is_trusted {
-                        log::warn!(
-                            "Same-server email REJECTED: external host '{}' spoofing {}",
-                            connecting_host,
-                            actual_sender_domain
-                        );
-                        return false;
-                    }
-                }
+        if !domains_match {
+            return false;
+        }
+
+        // Verify the email actually came from our own servers, not spoofed externally
+        match self.mail_origin(context).await {
+            MailOrigin::Internal => {
                 log::debug!(
                     "Legitimate same server email detected: {} -> {}",
                     actual_sender_domain,
                     recipient_domain
                 );
-                return true;
+                true
             }
+            MailOrigin::External(ip) => {
+                log::warn!(
+                    "Same-server email REJECTED: external host {ip} spoofing {actual_sender_domain}"
+                );
+                false
+            }
+            MailOrigin::Unknown => false,
         }
-
-        false
     }
 
     /// Detect domain impersonation attacks (high-priority security threat)
@@ -11658,6 +11780,23 @@ mod credential_phishing_tests {
     }
 
     #[test]
+    fn empty_list_mail_is_a_probe() {
+        let mut context = phish("https://www.sender-domain.example/");
+        context.subject = Some(String::new());
+        context.body = Some("1".into());
+        context.headers.insert(
+            "list-unsubscribe".into(),
+            "<https://sender-domain.example/u>".into(),
+        );
+        assert_eq!(
+            anomalies(&context),
+            ["list mail with no subject and no content"]
+        );
+        context.subject = Some("Weekly news".into());
+        assert!(anomalies(&context).is_empty());
+    }
+
+    #[test]
     fn form_data_message_is_a_delivery_anomaly() {
         let mut context = phish("https://www.sender-domain.example/");
         context.headers.insert(
@@ -11705,5 +11844,34 @@ mod match_only_pattern_tests {
             let expected = if p == r"foo\\.*" { r"foo\\" } else { p };
             assert_eq!(match_only_pattern(p), expected, "{p}");
         }
+    }
+}
+
+#[cfg(test)]
+mod received_hop_tests {
+    use super::received_hops;
+
+    #[test]
+    fn helo_name_is_not_the_connecting_address() {
+        let received = "from hotel.baddomain.com (23-95-222-152-host.colocrossing.com [23.95.222.152] (may be forged)) by juliett.baddomain.com (8.18.2) with esmtps id x; from [10.88.0.4] (240.242.189.35.bc.googleusercontent.com [35.189.242.240]) by hotel.baddomain.com (8.16.1) with esmtp id y";
+        let hops = received_hops(received);
+        assert_eq!(hops.len(), 2);
+        assert_eq!(hops[0].by, "juliett.baddomain.com");
+        assert_eq!(hops[0].ip, Some("23.95.222.152".parse().unwrap()));
+        assert_eq!(hops[1].by, "hotel.baddomain.com");
+        assert_eq!(hops[1].ip, Some("35.189.242.240".parse().unwrap()));
+        assert!(!hops[1].authenticated);
+    }
+
+    #[test]
+    fn authenticated_and_local_submissions() {
+        let hops = received_hops(
+            "from laptop (c-1-2-3-4.example.net [1.2.3.4]) by hotel.baddomain.com with esmtpsa id z",
+        );
+        assert!(hops[0].authenticated);
+        let hops = received_hops(
+            "from localhost (localhost [127.0.0.1]) by hotel.baddomain.com with esmtp id a (from root@localhost) by hotel.baddomain.com id b",
+        );
+        assert_eq!(hops[0].ip, Some("127.0.0.1".parse().unwrap()));
     }
 }

@@ -3457,6 +3457,43 @@ impl FeatureExtractor for ContextAnalyzer {
             }
         }
 
+        // Financial-promotion VSL: a fear claim about the reader's money combined with a
+        // stock-tout call to action ("the name and ticker of his No. 1 move"). This is the
+        // signature of financial-newsletter promos mailed to rented lists through
+        // legitimate ESPs. Require BOTH so ordinary financial newsletters are not swept up.
+        {
+            let body_l = body_lower.as_str();
+            let money_fear_claims = [
+                "your savings",
+                "savings in the bank",
+                "money in the market",
+                "replace the u.s. dollar",
+                "replacing the u.s. dollar",
+                "dollar collapse",
+                "money reset",
+                "currency reset",
+                "financial reset",
+                "debases its currency",
+            ];
+            let tout_cues = [
+                "name and ticker",
+                "ticker symbol",
+                "no. 1 move",
+                "#1 move",
+                "watch the full expos",
+                "bypassing congress",
+                "free presentation",
+            ];
+            if money_fear_claims.iter().any(|k| body_l.contains(*k))
+                && tout_cues.iter().any(|k| body_l.contains(*k))
+            {
+                total_score += 80;
+                all_evidence.push(
+                    "Financial-promotion VSL (money fear claim + stock-tout cue)".to_string(),
+                );
+            }
+        }
+
         // Government agency display name impersonation from non-.gov domains
         let from_display = context
             .from_header

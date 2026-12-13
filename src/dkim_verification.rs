@@ -97,77 +97,83 @@ impl DkimVerifier {
     }
 
     fn parse_auth_results(headers: &HashMap<String, String>) -> DkimAuthStatus {
-        // Find the edge server from Received headers, then only use its auth-results.
-        // This prevents downstream servers' redundant DKIM checks from affecting scoring.
-        let edge_server = Self::detect_edge_server(headers);
-
-        if let Some((_, auth_results)) = headers
+        // Use only the DKIM result recorded by the edge server: the outermost of our
+        // servers that checked DKIM. This prevents downstream servers' redundant checks,
+        // and results the sending side added about itself, from affecting scoring.
+        let Some(auth_results) = headers
             .iter()
             .find(|(key, _)| key.to_lowercase() == "authentication-results")
-        {
-            let value_lower = auth_results.to_lowercase();
+            .map(|(_, v)| v.to_lowercase())
+        else {
+            return DkimAuthStatus::None;
+        };
+        let section = match Self::edge_auth_section(headers, &auth_results) {
+            Some(section) => section,
+            None => auth_results.as_str(),
+        };
 
-            let section = if let Some(ref server) = edge_server {
-                if let Some(start) = value_lower.find(server.as_str()) {
-                    value_lower[start..].to_string()
-                } else {
-                    // Edge server didn't add auth-results — treat as unknown
-                    return DkimAuthStatus::None;
-                }
+        if section.contains("dkim=pass") {
+            DkimAuthStatus::Pass
+        } else if section.contains("dkim=fail") {
+            let reason = if section.contains("signature verification failed") {
+                "signature verification failed".to_string()
+            } else if section.contains("body hash mismatch") {
+                "body hash mismatch".to_string()
+            } else if section.contains("key not found") {
+                "key not found in DNS".to_string()
             } else {
-                value_lower.to_string()
+                "unknown failure".to_string()
             };
-
-            if section.contains("dkim=pass") {
-                return DkimAuthStatus::Pass;
-            } else if section.contains("dkim=fail") {
-                let reason = if section.contains("signature verification failed") {
-                    "signature verification failed".to_string()
-                } else if section.contains("body hash mismatch") {
-                    "body hash mismatch".to_string()
-                } else if section.contains("key not found") {
-                    "key not found in DNS".to_string()
-                } else {
-                    "unknown failure".to_string()
-                };
-                return DkimAuthStatus::Fail(reason);
-            } else if section.contains("dkim=temperror") || section.contains("dkim=tmperror") {
-                return DkimAuthStatus::TempError;
-            } else if section.contains("dkim=permerror") {
-                return DkimAuthStatus::PermError;
-            } else if section.contains("dkim=none") {
-                return DkimAuthStatus::None;
-            }
+            DkimAuthStatus::Fail(reason)
+        } else if section.contains("dkim=temperror") || section.contains("dkim=tmperror") {
+            DkimAuthStatus::TempError
+        } else if section.contains("dkim=permerror") {
+            DkimAuthStatus::PermError
+        } else {
+            DkimAuthStatus::None
         }
-
-        DkimAuthStatus::None
     }
 
-    /// Detect edge server from Received headers.
-    /// The edge is the first server to receive from external (last "by" in header order).
-    /// Returns the edge hostname so we can match it against Authentication-Results.
-    fn detect_edge_server(headers: &HashMap<String, String>) -> Option<String> {
+    /// The edge server's Authentication-Results: of the servers in the Received chain
+    /// that recorded a DKIM result, the outermost one (last "by" in header order).
+    ///
+    /// Servers are matched by their authserv-id (`hostname;`), not by any mention of the
+    /// name: a result names the signing domain (`header.d=mail.example.com`), which is
+    /// often also the sending host. Each server's section ends where the next one
+    /// starts. `None` when no server in the chain recorded a DKIM result.
+    fn edge_auth_section<'a>(
+        headers: &HashMap<String, String>,
+        auth_lower: &'a str,
+    ) -> Option<&'a str> {
         let received = headers
             .get("received")
-            .or_else(|| headers.get("Received"))?;
-        let auth_results = headers
-            .get("authentication-results")
-            .or_else(|| headers.get("Authentication-Results"))?;
+            .or_else(|| headers.get("Received"))?
+            .to_lowercase();
 
-        let received_lower = received.to_lowercase();
-        let auth_lower = auth_results.to_lowercase();
+        // Every authserv-id of a server from the Received chain, with its position
+        let mut ids: Vec<(usize, String)> = received
+            .split("by ")
+            .filter_map(|segment| segment.split_whitespace().next())
+            .filter(|h| h.len() > 5 && h.contains('.'))
+            .filter_map(|h| {
+                auth_lower
+                    .find(&format!("{h};"))
+                    .map(|pos| (pos, h.to_string()))
+            })
+            .collect();
+        ids.sort();
+        ids.dedup();
+        let section_of = |host: &str| {
+            let i = ids.iter().position(|(_, h)| h == host)?;
+            let end = ids.get(i + 1).map_or(auth_lower.len(), |(p, _)| *p);
+            Some(&auth_lower[ids[i].0..end])
+        };
 
-        // Find the last "by <hostname>" that has matching auth-results (= edge that verified)
-        let mut edge = None;
-        for segment in received_lower.split("by ") {
-            if let Some(hostname) = segment.split_whitespace().next() {
-                if hostname.len() > 5 && hostname.contains('.') && auth_lower.contains(hostname) {
-                    edge = Some(hostname.to_string());
-                }
-            }
-        }
-
-        edge
+        received
+            .split("by ")
+            .filter_map(|segment| segment.split_whitespace().next())
+            .filter_map(|h| section_of(h).filter(|s| s.contains("dkim=")))
+            .last()
     }
 
     fn check_domain_alignment(dkim_domains: &[String], sender_domain: &str) -> DomainAlignment {
@@ -233,6 +239,46 @@ mod tests {
             DkimVerifier::extract_dkim_domain(sig),
             Some("example.com".to_string())
         );
+    }
+
+    #[test]
+    fn edge_server_is_the_authserv_id_not_the_signing_domain() {
+        // First hop: the sender's own host signs with its own name as d=
+        let mut headers = HashMap::new();
+        headers.insert(
+            "received".to_string(),
+            "from mail.sender.example by mx.example.net; from [10.0.0.5] by mail.sender.example"
+                .to_string(),
+        );
+        headers.insert(
+            "authentication-results".to_string(),
+            "mx.example.net; dkim=pass header.d=mail.sender.example header.s=s1".to_string(),
+        );
+        assert!(matches!(
+            DkimVerifier::parse_auth_results(&headers),
+            DkimAuthStatus::Pass
+        ));
+    }
+
+    #[test]
+    fn sender_side_results_without_dkim_are_not_the_edge() {
+        // The sending relay added its own Authentication-Results (no DKIM result);
+        // our edge (mx.example.net) checked the signature.
+        let mut headers = HashMap::new();
+        headers.insert(
+            "received".to_string(),
+            "from relay.sender.example by mx.example.net; from client by relay.sender.example"
+                .to_string(),
+        );
+        headers.insert(
+            "authentication-results".to_string(),
+            "mx.example.net; dkim=pass header.d=sender.example relay.sender.example; arc=none"
+                .to_string(),
+        );
+        assert!(matches!(
+            DkimVerifier::parse_auth_results(&headers),
+            DkimAuthStatus::Pass
+        ));
     }
 
     #[test]
