@@ -45,7 +45,7 @@ used to get mail accepted.
 
 ## Requirements
 
-- Rust 1.95 or later (the version CI tests)
+- Rust 1.99 or later (the version CI tests)
 - Linux or FreeBSD, with Sendmail or Postfix
 - For the optional `ocr` feature: Tesseract development files
   (`libtesseract-dev tesseract-ocr tesseract-ocr-eng` on Debian/Ubuntu)
