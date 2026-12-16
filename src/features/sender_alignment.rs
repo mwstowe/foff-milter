@@ -1955,7 +1955,8 @@ impl FeatureExtractor for SenderAlignmentAnalyzer {
         // Return-Path bounce.email.travelers.com). The From-vs-Return-Path and
         // From-vs-Sender mismatch penalties are false positives in that case.
         let authenticated_org_identity =
-            crate::features::is_dkim_authenticated_org_identity(context);
+            crate::features::is_dkim_authenticated_org_identity(context)
+                || crate::features::is_authenticated_established_sender(context);
         // Score consumer email spoofing higher (100 points) than regular domain mismatches (20 points)
         for issue in &domain_issues {
             if issue.contains("Consumer email domain") && issue.contains("likely spoofed") {

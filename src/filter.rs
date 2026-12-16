@@ -706,29 +706,23 @@ impl FilterEngine {
     /// are normalized to `\n`: the milter receives CRLF, test mode reads files
     /// with LF, and both must analyze the same text.
     fn extract_mime_text_part(body: &str, content_type: &str) -> Option<String> {
-        use mail_parser::{MessageParser, PartType};
+        use mail_parser::{MessageParser, PartKind};
 
         // Only the top-level Content-Type is needed to split the body
         let raw = format!("Content-Type: {}\r\n\r\n{}", content_type, body);
         let message = MessageParser::default().parse(raw.as_bytes())?;
 
         // `html_body` and `text_body` list the displayable parts; each falls back
-        // to the other kind, so check the actual part type.
+        // to the other kind, so check the actual part kind.
         let html = message
-            .html_body
-            .iter()
-            .find_map(|&id| match &message.part(id)?.body {
-                PartType::Html(html) => Some(html.to_string()),
-                _ => None,
-            });
+            .html_body()
+            .find(|part| matches!(part.kind(), PartKind::Html))
+            .and_then(|part| part.text().map(|t| t.to_string()));
         html.or_else(|| {
             message
-                .text_body
-                .iter()
-                .find_map(|&id| match &message.part(id)?.body {
-                    PartType::Text(text) => Some(text.to_string()),
-                    _ => None,
-                })
+                .text_body()
+                .find(|part| matches!(part.kind(), PartKind::Text))
+                .and_then(|part| part.text().map(|t| t.to_string()))
         })
         .map(|text| text.replace("\r\n", "\n"))
     }
@@ -5420,8 +5414,7 @@ impl FilterEngine {
             let has_signature = mail_parser::MessageParser::default()
                 .parse(message.as_bytes())
                 .is_some_and(|m| {
-                    use mail_parser::MimeHeaders;
-                    m.parts.iter().any(|p| {
+                    m.parts().any(|p| {
                         p.content_type().is_some_and(|ct| {
                             ct.ctype().eq_ignore_ascii_case("application")
                                 && ct
