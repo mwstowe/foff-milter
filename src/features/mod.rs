@@ -298,9 +298,9 @@ pub fn is_delegated_sender(context: &MailContext) -> bool {
 /// [`is_authenticated_established_sender`]: use it only to withhold penalties for
 /// ordinary billing wording, never as a trust bonus.
 pub fn is_aged_aligned_sender(context: &MailContext) -> bool {
-    if !context
+    if context
         .sender_domain_age_days
-        .is_some_and(|age| age >= ESTABLISHED_DOMAIN_MIN_AGE_DAYS)
+        .is_none_or(|age| age < ESTABLISHED_DOMAIN_MIN_AGE_DAYS)
         || !context.attachments.is_empty()
     {
         return false;
