@@ -462,7 +462,9 @@ impl AuthenticationAnalyzer {
                 let from_domain = self.extract_domain(from);
                 let reply_to_domain = self.extract_domain(reply_to);
 
-                if from_domain != reply_to_domain {
+                if from_domain != reply_to_domain
+                    && !crate::features::is_authenticated_established_sender(context)
+                {
                     // Check for legitimate domain relationships
                     let is_legitimate = match (&from_domain, &reply_to_domain) {
                         (Some(from_d), Some(reply_d)) => {

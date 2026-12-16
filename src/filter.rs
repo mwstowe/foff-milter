@@ -289,6 +289,59 @@ fn match_only_pattern(pattern: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
+/// Our mail servers. Their Received hops are the only ones that count as evidence.
+const OUR_HOSTS: &[&str] = &["hotel.baddomain.com", "juliett.baddomain.com"];
+
+/// Decide where a message entered our mail servers.
+///
+/// The evidence is the address each of our servers saw its peer connect from, never a
+/// HELO name or a Received header written by anyone else:
+/// - `client`: the connection to the server running this check, from the milter connect
+///   event (sendmail doesn't show a milter the Received header it is about to add), with
+///   whether the client authenticated;
+/// - `hops`: Received headers added by our servers earlier in the chain.
+///
+/// A connection is trusted when it came from loopback, a private network, one of our own
+/// servers (`our_ips`), or an authenticated client. The first untrusted one decides:
+/// the message is [`MailOrigin::External`]. With no evidence at all it is `Unknown`.
+fn classify_origin(
+    client: Option<(std::net::IpAddr, bool)>,
+    hops: &[ReceivedHop],
+    our_ips: &[std::net::IpAddr],
+) -> MailOrigin {
+    let trusted_ip = |ip: &std::net::IpAddr| {
+        ip.is_loopback()
+            || match ip {
+                std::net::IpAddr::V4(v4) => v4.is_private(),
+                std::net::IpAddr::V6(v6) => (v6.segments()[0] & 0xfe00) == 0xfc00,
+            }
+            || our_ips.contains(ip)
+    };
+
+    let mut evidence = false;
+    let connections = client
+        .into_iter()
+        .map(|(ip, auth)| (Some(ip), auth, false))
+        .chain(
+            hops.iter()
+                .filter(|h| OUR_HOSTS.contains(&h.by.as_str()))
+                .map(|h| (h.ip, h.authenticated, h.local_submission)),
+        );
+    for (ip, authenticated, local) in connections {
+        match ip {
+            Some(ip) if authenticated || trusted_ip(&ip) => evidence = true,
+            Some(ip) => return MailOrigin::External(ip),
+            None if local => evidence = true,
+            None => {}
+        }
+    }
+    if evidence {
+        MailOrigin::Internal
+    } else {
+        MailOrigin::Unknown
+    }
+}
+
 /// Where a message entered our mail servers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MailOrigin {
@@ -465,6 +518,12 @@ pub struct MailContext {
     /// Whether the From header's host resolves (A/AAAA), resolved by `evaluate` for the
     /// sender alignment feature, which can't do async DNS. `None` when not looked up.
     pub from_host_resolves: Option<(String, bool)>,
+    /// Address of the SMTP client that connected to this server, from the milter
+    /// connect event. `None` when not running as a milter (saved messages) or unknown.
+    /// Unlike Received headers and HELO names, the sender can't influence it.
+    pub client_ip: Option<std::net::IpAddr>,
+    /// The client authenticated with SMTP AUTH (the `{auth_authen}` macro was set).
+    pub smtp_authenticated: bool,
 }
 
 impl Default for MailContext {
@@ -497,6 +556,8 @@ impl Default for MailContext {
             feature_analysis: None,
             sender_domain_cname: None,
             from_host_resolves: None,
+            client_ip: None,
+            smtp_authenticated: false,
         }
     }
 }
@@ -1171,6 +1232,8 @@ impl FilterEngine {
                 feature_analysis: context.feature_analysis.clone(),
                 sender_domain_cname: context.sender_domain_cname.clone(),
                 from_host_resolves: context.from_host_resolves.clone(),
+                client_ip: context.client_ip,
+                smtp_authenticated: context.smtp_authenticated,
             }
         } else {
             // Fallback to simple normalization if proper normalization not available
@@ -1216,6 +1279,8 @@ impl FilterEngine {
             feature_analysis: context.feature_analysis.clone(),
             sender_domain_cname: context.sender_domain_cname.clone(),
             from_host_resolves: context.from_host_resolves.clone(),
+            client_ip: context.client_ip,
+            smtp_authenticated: context.smtp_authenticated,
         }
     }
 
@@ -1463,7 +1528,18 @@ impl FilterEngine {
         ]
         .iter()
         .any(|k| text.contains(k));
-        has_list_headers || invoice_like || credential_like
+        // Only an authenticated sender can earn "established" status, so only then does
+        // the domain's age change anything
+        let dkim_aligned = context.dkim_verification.as_ref().is_some_and(|d| {
+            matches!(
+                d.auth_status,
+                crate::dkim_verification::DkimAuthStatus::Pass
+            ) && matches!(
+                d.domain_alignment,
+                crate::dkim_verification::DomainAlignment::Aligned
+            )
+        });
+        has_list_headers || invoice_like || credential_like || dkim_aligned
     }
 
     /// The shared DNS resolver, or `None` if the system configuration can't be read.
@@ -3739,7 +3815,9 @@ impl FilterEngine {
             // use aged domains, so everything else still applies.
             let is_established_sender = !is_authenticated_sender
                 && !is_esp_authenticated
-                && crate::features::is_authenticated_established_sender(&context_with_attachments)
+                && (crate::features::is_authenticated_established_sender(
+                    &context_with_attachments,
+                ) || crate::features::is_aged_aligned_sender(&context_with_attachments))
                 && !feature_analysis.scores.iter().any(|s| {
                     s.tags
                         .iter()
@@ -5298,9 +5376,24 @@ impl FilterEngine {
             .chars()
             .filter(|c| c.is_alphanumeric())
             .count();
-        if has_list_headers && subject_empty && body_chars < 10 && context.attachments.is_empty() {
-            score += 60;
-            findings.push("list mail with no subject and no content".to_string());
+        let h = |name: &str| context.headers.contains_key(name);
+        let is_reply_or_auto = h("in-reply-to")
+            || h("references")
+            || h("auto-submitted")
+            || h("precedence")
+            || context
+                .headers
+                .get("content-type")
+                .is_some_and(|c| c.to_lowercase().starts_with("multipart/report"));
+        let own_mail = context.smtp_authenticated || from_domain == "baddomain.com";
+        if subject_empty && context.attachments.is_empty() && !own_mail {
+            if has_list_headers && body_chars < 10 {
+                score += 60;
+                findings.push("list mail with no subject and no content".to_string());
+            } else if !has_list_headers && body_chars <= 3 && !is_reply_or_auto {
+                score += 60;
+                findings.push("message with no subject and no content".to_string());
+            }
         }
 
         // MIME structures no mail client produces
@@ -10199,7 +10292,8 @@ impl FilterEngine {
         }
 
         // Large dollar amount patterns (common in insurance spam)
-        if content_lower.contains("$")
+        if has_insurance_vocab
+            && content_lower.contains("$")
             && (content_lower.contains("million")
                 || content_lower.contains("000,000")
                 || content_lower.contains("2,000,000"))
@@ -10641,12 +10735,8 @@ impl FilterEngine {
     }
 
     /// Check if this email is from the same server (internal forwarding)
-    /// Where the message entered our mail servers, judged by the addresses our MTAs
-    /// recorded in Received headers. HELO names are chosen by the sender and are never
-    /// trusted: `from [10.88.0.4] (host.example [35.189.242.240])` comes from
-    /// 35.189.242.240.
+    /// Where the message entered our mail servers. See [`classify_origin`].
     async fn mail_origin(&self, context: &MailContext) -> MailOrigin {
-        const OUR_HOSTS: &[&str] = &["hotel.baddomain.com", "juliett.baddomain.com"];
         let received = context
             .headers
             .get("received")
@@ -10665,44 +10755,8 @@ impl FilterEngine {
                 }
             }
         }
-        let trusted_ip = |ip: &std::net::IpAddr| {
-            ip.is_loopback()
-                || match ip {
-                    std::net::IpAddr::V4(v4) => v4.is_private(),
-                    std::net::IpAddr::V6(v6) => (v6.segments()[0] & 0xfe00) == 0xfc00,
-                }
-                || our_ips.contains(ip)
-        };
-
-        // Hops in header order (most recent first)
-        let mut saw_our_hop = false;
-        for hop in received_hops(&received) {
-            if !OUR_HOSTS.contains(&hop.by.as_str()) {
-                continue;
-            }
-            saw_our_hop = true;
-            match hop.ip {
-                Some(ip) if trusted_ip(&ip) || hop.authenticated => continue,
-                Some(ip) => return MailOrigin::External(ip),
-                None if hop.local_submission => return MailOrigin::Internal,
-                None => continue,
-            }
-        }
-        if saw_our_hop {
-            return MailOrigin::Internal;
-        }
-        // Local submission only (`(from root@localhost) by hotel...`): our MTA records no
-        // connecting host because there was none. Mail that arrived over SMTP always has
-        // a hop with an address, so this can't be claimed from outside.
-        let local = crate::static_regex!(r"\(from [^()\s]+@localhost\)\s+by\s+([^\s;()]+)");
-        if local
-            .captures_iter(&received)
-            .any(|c| OUR_HOSTS.contains(&&c[1]))
-        {
-            MailOrigin::Internal
-        } else {
-            MailOrigin::Unknown
-        }
+        let client = context.client_ip.map(|ip| (ip, context.smtp_authenticated));
+        classify_origin(client, &received_hops(&received), &our_ips)
     }
 
     /// Whether the envelope sender is in our own domain.
@@ -11076,6 +11130,10 @@ impl FilterEngine {
 
     /// Detect personal domains making business claims
     fn get_personal_domain_score(&self, context: &MailContext) -> i32 {
+        // A domain that is old and signs its own mail is not a person's domain
+        if crate::features::is_authenticated_established_sender(context) {
+            return 0;
+        }
         let domain = self
             .extract_sender_domain(context)
             .unwrap_or_default()
@@ -11797,6 +11855,27 @@ mod credential_phishing_tests {
     }
 
     #[test]
+    fn empty_message_without_list_headers_is_a_probe() {
+        let mut context = phish("https://www.sender-domain.example/");
+        context.subject = Some(String::new());
+        context.body = Some("1".into());
+        assert_eq!(
+            anomalies(&context),
+            ["message with no subject and no content"]
+        );
+        context
+            .headers
+            .insert("in-reply-to".into(), "<a@b.example>".into());
+        assert!(anomalies(&context).is_empty());
+        context.headers.clear();
+        context.body = Some("Thanks, see you then".into());
+        assert!(anomalies(&context).is_empty());
+        context.body = Some("1".into());
+        context.smtp_authenticated = true;
+        assert!(anomalies(&context).is_empty());
+    }
+
+    #[test]
     fn form_data_message_is_a_delivery_anomaly() {
         let mut context = phish("https://www.sender-domain.example/");
         context.headers.insert(
@@ -11861,6 +11940,56 @@ mod received_hop_tests {
         assert_eq!(hops[1].by, "hotel.baddomain.com");
         assert_eq!(hops[1].ip, Some("35.189.242.240".parse().unwrap()));
         assert!(!hops[1].authenticated);
+    }
+
+    fn ip(s: &str) -> std::net::IpAddr {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn connection_from_loopback_or_private_is_internal() {
+        use super::{classify_origin, MailOrigin};
+        // The user's web mail host relays through localhost; no hop of ours is visible yet
+        assert_eq!(
+            classify_origin(Some((ip("127.0.0.1"), false)), &[], &[]),
+            MailOrigin::Internal
+        );
+        assert_eq!(
+            classify_origin(Some((ip("10.168.0.5"), false)), &[], &[]),
+            MailOrigin::Internal
+        );
+    }
+
+    #[test]
+    fn unauthenticated_public_client_is_external_whatever_it_claims() {
+        use super::{classify_origin, MailOrigin};
+        // HELO [10.88.0.4] is in the (ignored) Received text; the connection is what counts
+        let hops = received_hops("from [10.88.0.4] (host.example [35.189.242.240]) by hotel.baddomain.com with esmtp id y");
+        assert_eq!(
+            classify_origin(Some((ip("35.189.242.240"), false)), &hops, &[]),
+            MailOrigin::External(ip("35.189.242.240"))
+        );
+        // The same message seen from the next server, whose peer is our hotel
+        let ours = [ip("23.95.222.152")];
+        assert_eq!(
+            classify_origin(Some((ip("23.95.222.152"), false)), &hops, &ours),
+            MailOrigin::External(ip("35.189.242.240"))
+        );
+    }
+
+    #[test]
+    fn authenticated_clients_and_our_servers_are_trusted() {
+        use super::{classify_origin, MailOrigin};
+        assert_eq!(
+            classify_origin(Some((ip("69.180.255.254"), true)), &[], &[]),
+            MailOrigin::Internal
+        );
+        let ours = [ip("23.95.222.152")];
+        assert_eq!(
+            classify_origin(Some((ip("23.95.222.152"), false)), &[], &ours),
+            MailOrigin::Internal
+        );
+        assert_eq!(classify_origin(None, &[], &[]), MailOrigin::Unknown);
     }
 
     #[test]

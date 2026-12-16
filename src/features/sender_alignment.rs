@@ -824,6 +824,7 @@ impl SenderAlignmentAnalyzer {
 
         // Established, self-contained: its links stay on its own domain as well
         let established_sender = crate::features::is_established_self_contained_sender(context);
+        let visible_body = crate::features::visible_text(body).to_lowercase();
         let actionable = crate::features::has_actionable_content(context);
         let identity = crate::features::from_identity(context);
 
@@ -832,7 +833,7 @@ impl SenderAlignmentAnalyzer {
             // Check if brand is mentioned in display name, subject, or body
             let brand_mentioned = sender_info.from_display_name.to_lowercase().contains(brand)
                 || subject.to_lowercase().contains(brand)
-                || body.to_lowercase().contains(brand);
+                || visible_body.contains(brand.as_str());
 
             if brand_mentioned {
                 // Skip incidental partner/footer mentions from a DKIM-aligned
@@ -1767,7 +1768,11 @@ impl FeatureExtractor for SenderAlignmentAnalyzer {
         }
 
         // Enhanced display name consistency analysis
-        if let Some(from_header) = &context.from_header {
+        if let Some(from_header) = context
+            .from_header
+            .as_ref()
+            .filter(|_| !crate::features::is_delegated_sender(context))
+        {
             let display_name_score = self.analyze_display_name_consistency(from_header);
             score += display_name_score.0;
             evidence.extend(display_name_score.1);
@@ -1878,6 +1883,7 @@ impl FeatureExtractor for SenderAlignmentAnalyzer {
                             && reply_to_root != "unknown"
                             && !is_legitimate_service
                             && !is_trusted_esp
+                            && !crate::features::is_authenticated_established_sender(context)
                         {
                             score += 40;
                             evidence.push(format!(

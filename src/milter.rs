@@ -365,9 +365,23 @@ impl Milter {
 
         // Create callbacks with session ID as private data
         let callbacks: Callbacks<String> = Callbacks {
+            // Ask the MTA for the SMTP AUTH identity at MAIL FROM: mail from an
+            // authenticated client is not an outside host impersonating us.
+            negotiate: Some(Box::new(|cx, _actions, _opts| {
+                Box::pin(async move {
+                    // Same as the configuration below; the default here would be
+                    // every action the MTA offers.
+                    cx.requested_actions = Actions::ADD_HEADER;
+                    if let Ok(macros) = std::ffi::CString::new("{auth_authen}") {
+                        cx.requested_macros
+                            .insert(indymilter::MacroStage::Mail, macros);
+                    }
+                    Status::Continue
+                })
+            })),
             connect: Some(Box::new({
                 let state = state.clone();
-                move |ctx: &mut indymilter::Context<String>, hostname, _addr| {
+                move |ctx: &mut indymilter::Context<String>, hostname, addr| {
                     let state = state.clone();
                     Box::pin(async move {
                         let hostname_str = hostname.to_string_lossy().to_string();
@@ -381,8 +395,18 @@ impl Milter {
                         // Store session ID in context data
                         ctx.data = Some(session_id.clone());
 
+                        // The peer address as the MTA saw it; the sender can't forge it
+                        let client_ip = match addr {
+                            indymilter::SocketInfo::Inet(sock) => Some(sock.ip()),
+                            // A local socket means a local process
+                            indymilter::SocketInfo::Unix(_) => {
+                                Some(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST))
+                            }
+                            indymilter::SocketInfo::Unknown => None,
+                        };
                         let mail_ctx = MailContext {
                             hostname: Some(hostname_str),
+                            client_ip,
                             ..Default::default()
                         };
                         match state.lock() {
@@ -437,10 +461,19 @@ impl Milter {
                             }
                         };
 
+                        // Did the client authenticate (SMTP AUTH)?
+                        let smtp_authenticated = std::ffi::CString::new("{auth_authen}")
+                            .ok()
+                            .and_then(|name| {
+                                ctx.macros.get(&name).map(|v| !v.to_bytes().is_empty())
+                            })
+                            .unwrap_or(false);
+
                         // Update the correct context by session ID
                         match state.lock() {
                             Ok(mut guard) => {
                                 if let Some(mail_ctx) = guard.get_mut(&session_id) {
+                                    mail_ctx.smtp_authenticated = smtp_authenticated;
                                     // Reset message-specific fields for new message on same connection
                                     mail_ctx.body = None;
                                     mail_ctx.raw_body = None;

@@ -1332,6 +1332,9 @@ impl FeatureExtractor for ContextAnalyzer {
             .map(|r| r.is_legitimate(&sender_domain))
             .unwrap_or(false);
 
+        let verified_identity = crate::features::is_authenticated_established_sender(context);
+        let delegated_sender = crate::features::is_delegated_sender(context);
+
         // A sender that has independently earned trust: DKIM-aligned on a
         // recognized ESP, or an established legitimate domain. Used to suppress
         // content-pattern false positives (e.g. employment-scam regexes hitting
@@ -1544,7 +1547,10 @@ impl FeatureExtractor for ContextAnalyzer {
             let has_gov_claim = gov_keywords
                 .iter()
                 .any(|kw| normalized_display.contains(kw));
-            if has_gov_claim && !sender_domain.ends_with(".gov") && !sender_domain.ends_with(".mil")
+            if has_gov_claim
+                && !delegated_sender
+                && !sender_domain.ends_with(".gov")
+                && !sender_domain.ends_with(".mil")
             {
                 total_score += 80;
                 all_evidence
@@ -1645,6 +1651,7 @@ impl FeatureExtractor for ContextAnalyzer {
 
         // Detect sender domain in subject line (no legitimate email does this)
         if !sender_domain.is_empty()
+            && !verified_identity
             && sender_domain.len() > 5
             && subject.to_lowercase().contains(&sender_domain)
             && !sender_domain.contains("gmail")
@@ -1799,7 +1806,7 @@ impl FeatureExtractor for ContextAnalyzer {
                 "dropbox",
                 "slack",
             ];
-            if !legit_via.iter().any(|l| group_name.contains(l)) {
+            if !delegated_sender && !legit_via.iter().any(|l| group_name.contains(l)) {
                 total_score += 60;
                 all_evidence
                     .push("Suspicious 'via' gibberish group name in display name".to_string());
@@ -2388,7 +2395,7 @@ impl FeatureExtractor for ContextAnalyzer {
                 "message from our sponsor",
             ];
             if paid_promo_patterns.iter().any(|p| body_lower.contains(p)) {
-                total_score += 80;
+                total_score += 100;
                 all_evidence.push(
                     "Paid promotion/business associate disclosure (spam network)".to_string(),
                 );
@@ -3308,7 +3315,8 @@ impl FeatureExtractor for ContextAnalyzer {
         if aggressive_urgency_regex.is_match(&combined_text) {
             // Reduce urgency scoring for legitimate platforms and retail
             let sender_lower = sender.to_lowercase();
-            let is_legitimate_platform = sender_lower.contains("kickstarter.com")
+            let is_legitimate_platform = trusted_authenticated_sender
+                || sender_lower.contains("kickstarter.com")
                 || sender_lower.contains("indiegogo.com")
                 || sender_lower.contains("gofundme.com");
 
@@ -3487,7 +3495,7 @@ impl FeatureExtractor for ContextAnalyzer {
             if money_fear_claims.iter().any(|k| body_l.contains(*k))
                 && tout_cues.iter().any(|k| body_l.contains(*k))
             {
-                total_score += 80;
+                total_score += 100;
                 all_evidence.push(
                     "Financial-promotion VSL (money fear claim + stock-tout cue)".to_string(),
                 );
@@ -3590,7 +3598,7 @@ impl FeatureExtractor for ContextAnalyzer {
         let delivery_regex = crate::static_regex!(
             r"(?i)\b(package|shipment|delivery).{0,30}(arrived|pending|held|custody)\b"
         );
-        if delivery_regex.is_match(&combined_text) {
+        if delivery_regex.is_match(&combined_text) && !verified_identity {
             total_score += 45;
             all_evidence.push("Package delivery scam patterns detected".to_string());
         }

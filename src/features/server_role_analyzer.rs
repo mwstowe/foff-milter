@@ -198,7 +198,7 @@ impl ServerRoleAnalyzer {
         }
         // A long-lived domain that signs its own mail and only links to itself is not a
         // "suspicious domain" regardless of how its name pattern-matches.
-        if crate::features::is_established_self_contained_sender(context) {
+        if crate::features::is_authenticated_established_sender(context) {
             return (false, String::new());
         }
         if crate::features::context_analyzer::ContextAnalyzer::is_genuine_conversation(context) {

@@ -740,6 +740,8 @@ async fn analyze_email_file(
         feature_analysis: None,
         sender_domain_cname: None,
         from_host_resolves: None,
+        client_ip: None,
+        smtp_authenticated: false,
     };
 
     // DKIM verification happens inside evaluate(), exactly as in milter mode
@@ -2444,6 +2446,8 @@ async fn test_email_file(
         feature_analysis: None,
         sender_domain_cname: None,
         from_host_resolves: None,
+        client_ip: None,
+        smtp_authenticated: false,
     };
 
     // DKIM verification happens inside evaluate(), exactly as in milter mode

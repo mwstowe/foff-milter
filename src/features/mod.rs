@@ -243,6 +243,84 @@ pub fn has_actionable_content(context: &MailContext) -> bool {
         || reply_to_elsewhere
 }
 
+/// The text a reader sees in a message body: HTML comments, `<style>`/`<script>`
+/// blocks and tags removed. Brand names must be looked for here, not in the HTML
+/// source: `xmlns:v="urn:schemas-microsoft-com:vml"` is in most HTML mail.
+pub fn visible_text(body: &str) -> std::borrow::Cow<'_, str> {
+    if !body.contains('<') {
+        return std::borrow::Cow::Borrowed(body);
+    }
+    let markup =
+        crate::static_regex!(r"(?is)<!--.*?-->|<(?:style|script)\b.*?</(?:style|script)>|<[^>]*>");
+    std::borrow::Cow::Owned(markup.replace_all(body, " ").into_owned())
+}
+
+/// A message sent on someone's behalf by a service, in the form
+/// `"person@example.org via SurveyMonkey" <member@surveymonkeyuser.com>`: the display
+/// name names the service, the service's name is in the From domain, Reply-To is the
+/// person, and the message is DKIM-authenticated through a trusted ESP. The person's
+/// address in the display name is then the delegation, not impersonation.
+pub fn is_delegated_sender(context: &MailContext) -> bool {
+    let from = context.from_header.as_deref().unwrap_or("");
+    let display = from
+        .rsplit_once('<')
+        .map_or("", |(display, _)| display)
+        .trim()
+        .trim_matches('"')
+        .trim();
+    let Some(caps) =
+        crate::static_regex!(r"(?i)^([^\s@]+@[^\s@]+)\s+via\s+(.+)$").captures(display)
+    else {
+        return false;
+    };
+    let person = caps[1].to_lowercase();
+    let alnum = |s: &str| {
+        s.chars()
+            .filter(char::is_ascii_alphanumeric)
+            .collect::<String>()
+            .to_lowercase()
+    };
+    let service = alnum(&caps[2]);
+    let reply_to = context
+        .headers
+        .get("reply-to")
+        .and_then(|r| crate::milter::extract_email_from_header(r))
+        .map(|r| r.to_lowercase());
+    service.len() >= 4
+        && reply_to.as_deref() == Some(person.as_str())
+        && from_registrable_domain(context).is_some_and(|d| alnum(&d).contains(&service))
+        && is_dkim_authenticated_org_identity(context)
+}
+
+/// A sender whose envelope and From address are in the same, long-registered domain,
+/// without attachments or phone numbers (the two things fake order confirmations ask
+/// the reader to act on). It carries no DKIM proof, so it's weaker than
+/// [`is_authenticated_established_sender`]: use it only to withhold penalties for
+/// ordinary billing wording, never as a trust bonus.
+pub fn is_aged_aligned_sender(context: &MailContext) -> bool {
+    if !context
+        .sender_domain_age_days
+        .is_some_and(|age| age >= ESTABLISHED_DOMAIN_MIN_AGE_DAYS)
+        || !context.attachments.is_empty()
+    {
+        return false;
+    }
+    let Some(from_domain) = from_registrable_domain(context) else {
+        return false;
+    };
+    let envelope_domain =
+        get_header_case_insensitive(&context.headers, "return-path").and_then(|rp| {
+            rp.rsplit('@')
+                .next()
+                .map(|d| d.trim_end_matches('>').trim().to_string())
+        });
+    let aligned = envelope_domain.as_deref().is_some_and(|d| {
+        crate::domain_utils::DomainUtils::same_registrable_domain(d, &from_domain)
+    });
+    let phone = crate::static_regex!(r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b");
+    aligned && !phone.is_match(&visible_text(context.body.as_deref().unwrap_or("")))
+}
+
 /// Display name and address local part of the From header, lowercased: the identity the
 /// sender claims, as opposed to topics the message mentions.
 pub fn from_identity(context: &MailContext) -> String {

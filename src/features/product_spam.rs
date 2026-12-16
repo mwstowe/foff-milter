@@ -278,7 +278,8 @@ impl FeatureExtractor for ProductSpamAnalyzer {
                 .count();
             let is_medical_appointment = medical_marker_hits >= 2;
 
-            if !is_legitimate_retailer && !is_medical_appointment {
+            let is_verified = crate::features::is_authenticated_established_sender(context);
+            if !is_legitimate_retailer && !is_medical_appointment && !is_verified {
                 score += 35;
                 evidence.push("Product reward/offer promotion".to_string());
             }
