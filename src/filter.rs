@@ -5173,6 +5173,9 @@ impl FilterEngine {
     fn credential_phishing_score(&self, context: &MailContext) -> (i32, String) {
         lazy_static! {
             static ref MAILBOX_REF: Regex = Regex::new(r"(?i)\b(your\s+(mailbox|e-?mail\s+account|webmail|e-?mail\s+password)|mailbox\s+(quota|storage|is\s+(almost\s+)?full|error|verification|has\s+been|will\s+be)|webmail)\b").unwrap();
+            // Mailbox-trouble pretexts that stand in for an explicit credential request:
+            // "failed to sync messages", "review these messages", "messages will be removed"
+            static ref MAILBOX_PROBLEM: Regex = Regex::new(r"(?i)\b(failed\s+to\s+(sync|receive|deliver)|(sync|delivery)\s+(failed|failure|error|problem)|(review|release|restore|retrieve|recover)\s+(these\s+|your\s+|the\s+)?(pending\s+|held\s+|blocked\s+|undelivered\s+|quarantined\s+)?(messages|e-?mails)|(messages|e-?mails)\b[^.\n]{0,60}\b(will\s+be|are\s+being)\s+(removed|deleted|purged|discarded)|server\s+error\s+on\s+your\s+mailbox|(held|blocked|quarantined)\s+(messages|e-?mails))\b").unwrap();
             static ref CREDENTIAL_CTA: Regex = Regex::new(r"(?i)\b(verify|validate|re-?validate|confirm|re-?activate|re-?authenticate|update|upgrade|unlock|restore)\b[^.\n]{0,40}\b(credentials?|password|account|mailbox|e-?mail|login|identity)\b|\b(credentials?|password)\b[^.\n]{0,40}\b(verify|validate|confirm|expir\w*)").unwrap();
         }
 
@@ -5183,7 +5186,7 @@ impl FilterEngine {
         let subject = context.subject.as_deref().unwrap_or("");
         let text = format!("{} {}", subject, RE_HTML_TAGS.replace_all(body, " "));
 
-        if !CREDENTIAL_CTA.is_match(&text) {
+        if !CREDENTIAL_CTA.is_match(&text) && !MAILBOX_PROBLEM.is_match(&text) {
             return (0, String::new());
         }
 
@@ -5253,9 +5256,21 @@ impl FilterEngine {
             return (0, String::new());
         }
 
+        // A signature naming the recipient's own domain as the sender ("example.org
+        // Administrator") from someone outside that domain
+        let signature_text = text.replace("&nbsp;", " ").replace("&#160;", " ");
+        let admin_signature = recipient_domains.iter().any(|domain| {
+            *domain != sender_domain
+                && Regex::new(&format!(
+                    r"(?i)\b{}\W{{0,3}}(administrator|admin|support|help\s*desk|it\s+(team|department|support)|(mail|email)\s+(team|server|admin\w*)|webmaster|postmaster)\b",
+                    regex::escape(domain)
+                ))
+                .is_ok_and(|re| re.is_match(&signature_text))
+        });
+
         // Explicit mailbox wording, not merely the recipient's address: marketing footers
         // routinely say "This email was sent to <address>".
-        if !MAILBOX_REF.is_match(&text) && !address_in_link {
+        if !MAILBOX_REF.is_match(&text) && !address_in_link && !admin_signature {
             return (0, String::new());
         }
 
@@ -5264,6 +5279,10 @@ impl FilterEngine {
         if address_in_link {
             score += 40;
             reason.push_str(", link embeds the recipient's address");
+        }
+        if admin_signature {
+            score += 30;
+            reason.push_str(", signed as the recipient's own domain administrator");
         }
         (score, reason)
     }
@@ -5355,6 +5374,20 @@ impl FilterEngine {
                     "personal {from_host} sender with a List-Unsubscribe on {host}"
                 ));
             }
+        }
+
+        // A mail-merge placeholder left unfilled in a link ("[[-Email-]]", "{{email}}",
+        // "%%EMAIL%%"): the URL was pasted from a template, not generated for this message
+        let placeholder = crate::static_regex!(
+            r"\[\[-?[A-Za-z_]+-?\]\]|\{\{\s*[A-Za-z_ ]+\s*\}\}|%%[A-Za-z_]+%%|\$\{[A-Za-z_]+\}"
+        );
+        if RE_URL.find_iter(body).any(|m| {
+            let url = m.as_str();
+            placeholder.is_match(url)
+                || urlencoding::decode(url).is_ok_and(|decoded| placeholder.is_match(&decoded))
+        }) {
+            score += 25;
+            findings.push("link contains an unfilled template placeholder".to_string());
         }
 
         // An empty probe: list-mail headers on a message with no subject and no content
@@ -10752,8 +10785,8 @@ impl FilterEngine {
         classify_origin(client, &received_hops(&received), &our_ips)
     }
 
-    /// Whether the envelope sender is in our own domain.
-    fn sender_in_our_domain(context: &MailContext) -> Option<String> {
+    /// Domain of the envelope sender (Return-Path), lowercased.
+    fn envelope_sender_domain(context: &MailContext) -> Option<String> {
         let return_path = context
             .headers
             .get("Return-Path")
@@ -10764,7 +10797,28 @@ impl FilterEngine {
             .trim_end_matches('>')
             .trim()
             .to_lowercase();
-        (domain == "baddomain.com" || domain.ends_with(".baddomain.com")).then_some(domain)
+        (!domain.is_empty()).then_some(domain)
+    }
+
+    /// Whether the envelope sender is in our own domain.
+    fn sender_in_our_domain(context: &MailContext) -> Option<String> {
+        Self::envelope_sender_domain(context)
+            .filter(|d| d == "baddomain.com" || d.ends_with(".baddomain.com"))
+    }
+
+    /// Domains of the message's recipients (To header and envelope), lowercased.
+    fn recipient_domains(context: &MailContext) -> Vec<String> {
+        let to = context
+            .headers
+            .get("To")
+            .or_else(|| context.headers.get("to"))
+            .map(String::as_str)
+            .unwrap_or("");
+        std::iter::once(to)
+            .chain(context.recipients.iter().map(String::as_str))
+            .flat_map(|field| RE_EMAIL_ADDR.find_iter(field))
+            .filter_map(|m| m.as_str().rsplit('@').next().map(str::to_lowercase))
+            .collect()
     }
 
     async fn is_same_server_email(&self, context: &MailContext) -> bool {
@@ -10774,25 +10828,20 @@ impl FilterEngine {
         }
 
         // Use Return-Path (envelope sender) for actual sender verification, not spoofable From header
-        let Some(actual_sender_domain) = Self::sender_in_our_domain(context) else {
+        let Some(actual_sender_domain) = Self::envelope_sender_domain(context) else {
             return false;
         };
 
-        // Get recipient domain from headers or context
-        let recipient_domain = context
-            .headers
-            .get("To")
-            .or_else(|| context.headers.get("to"))
-            .and_then(|to| to.rfind('@').map(|at| to[at + 1..].to_string()))
-            .map(|d| d.trim_end_matches('>').trim().to_lowercase())
-            .unwrap_or_default();
-
-        // Only accept as same server if Return-Path domain matches recipient domain.
-        // Allow subdomains of the recipient domain (e.g. root@juliett.baddomain.com
-        // delivering to mstowe@baddomain.com for system/cron mail).
-        let domains_match = !recipient_domain.is_empty()
-            && (actual_sender_domain == recipient_domain
-                || actual_sender_domain.ends_with(&format!(".{}", recipient_domain)));
+        // Only accept as same server if the Return-Path domain is one of the
+        // recipients' domains: mail between a domain's own addresses, or from one of its
+        // subdomains (e.g. root@juliett.baddomain.com delivering to mstowe@baddomain.com
+        // for system/cron mail, or an app's contact form mailing its support address).
+        // This covers every domain we host, not just our own. The origin check below,
+        // which rests on the connecting IP, is what keeps outside hosts from claiming it.
+        let domains_match = Self::recipient_domains(context).iter().any(|recipient| {
+            actual_sender_domain == *recipient
+                || actual_sender_domain.ends_with(&format!(".{recipient}"))
+        });
         if !domains_match {
             return false;
         }
@@ -10800,11 +10849,7 @@ impl FilterEngine {
         // Verify the email actually came from our own servers, not spoofed externally
         match self.mail_origin(context).await {
             MailOrigin::Internal => {
-                log::debug!(
-                    "Legitimate same server email detected: {} -> {}",
-                    actual_sender_domain,
-                    recipient_domain
-                );
+                log::debug!("Legitimate same server email detected: {actual_sender_domain}");
                 true
             }
             MailOrigin::External(ip) => {
@@ -11773,6 +11818,51 @@ mod credential_phishing_tests {
         );
     }
 
+    fn sync_phish(link: &str, signature: &str) -> MailContext {
+        let mut context = phish(link);
+        context.subject = Some("Sync Messages".to_string());
+        context.body = Some(format!(
+            "<p>We noticed that your email&nbsp;: victim@example.org failed to sync messages \
+             to your inbox.</p><p>Review these messages and choose what happens to them.</p>\
+             <a href=\"{link}\">Review Messages</a><p>Messages older than 10 days will be \
+             removed</p><p>Thank you,<br>{signature}</p>"
+        ));
+        context
+    }
+
+    #[test]
+    fn mailbox_trouble_pretext_is_scored() {
+        // Pretext wording, link unrelated to both sides, recipient's address in the link
+        assert_eq!(
+            score(&sync_phish(
+                "https://phish.example/?u=victim@example.org",
+                "Support Team"
+            )),
+            110
+        );
+        // Signed as the recipient's own domain administrator
+        assert_eq!(
+            score(&sync_phish(
+                "https://phish.example/?u=victim@example.org",
+                "example.org&nbsp;Administrator"
+            )),
+            140
+        );
+        // No address in the link and no mailbox wording or signature: not enough
+        assert_eq!(
+            score(&sync_phish("https://phish.example/review", "Support Team")),
+            0
+        );
+        // The sender's own domain is not an impersonation of the recipient's
+        assert_eq!(
+            score(&sync_phish(
+                "https://phish.example/review",
+                "sender-domain.example Administrator"
+            )),
+            0
+        );
+    }
+
     #[test]
     fn links_to_sender_or_recipient_are_not_unrelated() {
         assert_eq!(score(&phish("https://www.sender-domain.example/verify")), 0);
@@ -11866,6 +11956,23 @@ mod credential_phishing_tests {
         context.body = Some("1".into());
         context.smtp_authenticated = true;
         assert!(anomalies(&context).is_empty());
+    }
+
+    #[test]
+    fn unfilled_template_placeholder_in_a_link_is_an_anomaly() {
+        for link in [
+            "https://www.google.com/url?q=https://x.example/?dpr%3D%5B%5B-Email-%5D%5D%26z%3D1",
+            "https://x.example/?u=[[-Email-]]",
+            "https://x.example/?u=%7B%7B%20email%20%7D%7D",
+            "https://x.example/?u=%%EMAIL%%",
+        ] {
+            assert_eq!(
+                anomalies(&phish(link)),
+                ["link contains an unfilled template placeholder"],
+                "{link}"
+            );
+        }
+        assert!(anomalies(&phish("https://x.example/?u=a%5Bb&v=%25")).is_empty());
     }
 
     #[test]
@@ -11995,5 +12102,58 @@ mod received_hop_tests {
             "from localhost (localhost [127.0.0.1]) by hotel.baddomain.com with esmtp id a (from root@localhost) by hotel.baddomain.com id b",
         );
         assert_eq!(hops[0].ip, Some("127.0.0.1".parse().unwrap()));
+    }
+}
+
+#[cfg(test)]
+mod same_server_tests {
+    use super::{FilterEngine, MailContext};
+    use crate::heuristic_config::Config;
+    use std::collections::HashMap;
+
+    fn engine() -> FilterEngine {
+        FilterEngine::new(Config::default()).unwrap()
+    }
+
+    /// An app on a hosted domain mailing that domain's own support address
+    fn contact_form(client: &str) -> MailContext {
+        let mut headers = HashMap::new();
+        headers.insert(
+            "Return-Path".to_string(),
+            "<no-reply@app.example>".to_string(),
+        );
+        headers.insert("To".to_string(), "support@app.example".to_string());
+        MailContext {
+            headers,
+            client_ip: Some(client.parse().unwrap()),
+            ..Default::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn local_mail_within_a_hosted_domain_is_same_server() {
+        assert!(
+            engine()
+                .is_same_server_email(&contact_form("127.0.0.1"))
+                .await
+        );
+    }
+
+    #[tokio::test]
+    async fn the_same_envelope_from_an_outside_host_is_not() {
+        assert!(
+            !engine()
+                .is_same_server_email(&contact_form("203.0.113.9"))
+                .await
+        );
+    }
+
+    #[tokio::test]
+    async fn local_mail_to_another_domain_is_not_exempt() {
+        let mut context = contact_form("127.0.0.1");
+        context
+            .headers
+            .insert("To".to_string(), "someone@elsewhere.example".to_string());
+        assert!(!engine().is_same_server_email(&context).await);
     }
 }

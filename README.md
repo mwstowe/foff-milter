@@ -1,4 +1,4 @@
-# FOFF Milter v0.10.56
+# FOFF Milter v0.10.57
 
 A spam and phishing filter for Sendmail and Postfix, written in Rust. It runs as a
 [milter](https://en.wikipedia.org/wiki/Milter), scores each message, and accepts it,
@@ -32,7 +32,7 @@ The score decides the action:
 Every message gets headers explaining the decision:
 
 ```
-X-FOFF-Score: 233 - foff-milter v0.10.56 (mx.example.com)
+X-FOFF-Score: 233 - foff-milter v0.10.57 (mx.example.com)
 X-FOFF-Rule-Matched: Phishing Threats: ... (mx.example.com) [builtin]
 X-FOFF-Feature-Evidence: Link Analysis: ... (mx.example.com) [hash]
 X-FOFF-Trust-Analysis: auth=30, infra=10, behavior=15, content=5, total=20, adj=0
