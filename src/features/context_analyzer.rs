@@ -2393,6 +2393,9 @@ impl FeatureExtractor for ContextAnalyzer {
                 "valued sponsor",
                 "our advertising partner",
                 "message from our sponsor",
+                // Rented-list promotions disclose the real advertiser in the footer
+                "this ad is sent on behalf of",
+                "remove yourself from these offers",
             ];
             if paid_promo_patterns.iter().any(|p| body_lower.contains(p)) {
                 total_score += 100;
@@ -3492,8 +3495,13 @@ impl FeatureExtractor for ContextAnalyzer {
                 "bypassing congress",
                 "free presentation",
             ];
+            // Track-record and wealth boasts: "picked Nvidia before it jumped 30,000%",
+            // "$320 trillion in new wealth"
+            let tout_boast = crate::static_regex!(
+                r"(?:picked|predicted|called|recommended)\b[^.\n]{0,40}\bbefore\s+it\s+(?:jumped|soared|surged|skyrocketed|exploded)|\$\d[\d,.]*\s*(?:trillion|billion)\s+in\s+(?:new\s+)?(?:wealth|profits?|gains)"
+            );
             if money_fear_claims.iter().any(|k| body_l.contains(*k))
-                && tout_cues.iter().any(|k| body_l.contains(*k))
+                && (tout_cues.iter().any(|k| body_l.contains(*k)) || tout_boast.is_match(body_l))
             {
                 total_score += 100;
                 all_evidence.push(

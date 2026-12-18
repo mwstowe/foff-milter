@@ -1,0 +1,302 @@
+Return-Path: <bounce-VHNFI2XJMWSEZESFZVHKVJF5DI.510012@bounce.news.maplebrookreport.com>
+Received: from hotel.baddomain.com (23-95-222-152-host.colocrossing.com [23.95.222.152] (may be forged))
+	by juliett.baddomain.com (8.18.2/8.18.1) with ESMTPS id 6BIC2Aml053473
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Fri, 18 Dec 2026 12:02:11 GMT
+	(envelope-from bounce-VHNFI2XJMWSEZESFZVHKVJF5DI.510012@bounce.news.maplebrookreport.com)
+Authentication-Results: juliett.baddomain.com;
+	dkim=pass (2048-bit key; unprotected) header.d=news.maplebrookreport.com header.i=contact@news.maplebrookreport.com header.b=SCMko5wb;
+	dkim=pass (2048-bit key; unprotected) header.d=s51.y.mc.salesforce.com header.i=@s51.y.mc.salesforce.com header.b=FPGIvevX
+Received: from alv164.mta.exacttarget.com (alv164.mta.exacttarget.com [159.92.166.164])
+	by hotel.baddomain.com (8.16.1/8.16.1) with ESMTPS id 6BIC27vX006022
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Fri, 18 Dec 2026 06:02:09 -0600
+DKIM-Filter: OpenDKIM Filter v2.11.0 hotel.baddomain.com 6BIC27vX006022
+Authentication-Results: hotel.baddomain.com;
+	dkim=pass (2048-bit key, unprotected) header.d=news.maplebrookreport.com header.i=contact@news.maplebrookreport.com header.a=rsa-sha256 header.s=51dkim1 header.b=SCMko5wb;
+	dkim=pass (2048-bit key, unprotected) header.d=s51.y.mc.salesforce.com header.i=@s51.y.mc.salesforce.com header.a=rsa-sha256 header.s=fbldkim51 header.b=FPGIvevX
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; s=51dkim1; d=news.maplebrookreport.com;
+ h=From:To:Subject:Date:List-Help:MIME-Version:Reply-To:Message-ID:Content-Type;
+ i=contact@news.maplebrookreport.com;
+ bh=Xb6ria7086sag36b+SFc4XGlZ7G3h10/5rKTsniAu9o=;
+ b=SCMko5wbWoBvDJ2CFBq1HH1IU5p6X6CRQJYlz2LYXFukYuhheoN48CoGBoNTlvorkk5k45h+78RQ
+   U2q87cpVpLaU6G0/RKyS3Z34byqCFvspTQIX5fN0PyzsuMST+nwFzicUb/gSOI5iBNzC8ucHi0PF
+   w0qleUmtRpcErPmx22vbM9BkLrh3GR669HHHxwaRyeCo0EcQ3rfNLijyMwllACysyKS1x8fJSNmC
+   ckYVddA8/aPgwUm6MBmZzfVwgiFyQX3dR45pbB1reGU9bQYfQPMR5kWje4VZ4fujsPdpyXuF02B2
+   1vZ59FnQOKXFvFBJBjDz78IW9zOMslNfdCsi6Q==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; s=fbldkim51; d=s51.y.mc.salesforce.com;
+ h=From:To:Subject:Date:List-Help:MIME-Version:Reply-To:Message-ID:Content-Type;
+ bh=Xb6ria7086sag36b+SFc4XGlZ7G3h10/5rKTsniAu9o=;
+ b=FPGIvevXi6aFrjkw3B52BdUFXlE5JQVcqf6hTXHPEuPMscTus5XCVT6RiuWbqWK92x4GYgTggWPT
+   EKfxuMNrALIw19GUKvryM3a0+gbUyIr8xVSKtqvp004K0mRV0+f+gJcpdnX9BSou/kFiLyuVEgRw
+   ObWVO08A0pO9b2hS1sEQD+4oQv/O33aMj0WfsAT9u5NDceekwa6YPWMj3O+UvFgD1PvesXyhr/XT
+   6i/ekkzIb+QX5HX9hiILwbHZ5jV+AWsI/9/b03QhxZTzIp2l1+V+5GpYwNdPHRj5zDOhucPNBb/a
+   +IrqP6vxy+V7UwIxjZoYc5QTAtYjFWmnWzVwSw==
+Received: by alv164.mta.exacttarget.com id h4kgbs39mjc5 for <user@example.com>; Fri, 18 Dec 2026 12:01:39 +0000 (envelope-from <bounce-VHNFI2XJMWSEZESFZVHKVJF5DI.510012@bounce.news.maplebrookreport.com>)
+From: "Maple Brook Report" <contact@news.maplebrookreport.com>
+To: <user@example.com>
+Subject: Elon Musk's AI Uncovers the Truth About Noah's Ark?
+Date: Fri, 18 Dec 2026 06:01:39 -0600
+List-Help: <https://click.news.maplebrookreport.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMTA3NjIiLCJzIjoiMTMwMjEyNDIwIiwibGlkIjoiMjM0MiIsImoiOiI1MzIyNTYiLCJqYiI6IjE5MDA2IiwiZCI6IjUxMDAxMiJ9.794KZj6ViM62ZX3UwnxH0n4JWz4VY1v0d3KY-gyNt-U>
+MIME-Version: 1.0
+Reply-To: "Maple Brook Report" <reply-AUERXFPR6HCEVORZSE5J6TFI4E.510012@news.maplebrookreport.com>
+X-SFMC-Stack: 51
+x-job: 536010762_532256
+Message-ID: <c8c63241-8d36-4c4e-8e05-db1d045224d3@cdg3s51mta0459.xt.local>
+Content-Type: multipart/alternative;
+	boundary="uOWJ7FOSw88B=_?:"
+X-Greylist: Sender IP whitelisted, not delayed by milter-greylist-4.6.4 (juliett.baddomain.com [172.31.18.8]); Fri, 18 Dec 2026 12:02:11 +0000 (UTC)
+X-Greylist: Sender passed SPF test, not delayed by milter-greylist-4.6.4 (hotel.baddomain.com [23.95.222.152]); Fri, 18 Dec 2026 06:02:10 -0600 (CST)
+
+This is a multi-part message in MIME format.
+
+--uOWJ7FOSw88B=_?:
+Content-Type: text/plain;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+
+Editor’s Note: Elon Musk… Noah’s Ark… and $320 trillion in new wealth. This might be the craziest story you’ll hear all year, but it’s coming directly from former tech executive and Silicon Valley insider Jeff Brown, the man who picked Nvidia before it jumped 30,000%. 
+https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAwt2LeWWl6iqC7oBf4pVuw6rjnSyb5Y6UokYutnBdTcpAfLqQP3KCd_O9OGI_6r9OBliWjuXaO-zajU2urIk-W5324cxgFxOnFTE 
+Click here to see the details  or read more below.
+
+Dear Reader, 
+
+In 1959 a Turkish army captain took this aerial photo of Mount Ararat…
+
+https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAw3oDx06DOOtT-QvknxIOHdyeScSQ9OeU0qEj6ReoUocYsz3ITKEspN2muusHYp3Gjsh-88kjY1aRIgBF4jBjZsafdn7GRZHYwns 
+
+And spotted a giant, boat-shaped outline… 515 feet long… sitting high in the mountains.
+
+Almost exactly the size of Noah’s Ark, as described in Genesis 6…
+
+And in almost exactly the place the Bible says the Ark came to rest.
+
+Ever since, this site has divided people.
+
+Skeptics insist it’s just a big rock that happens to look like a ship.
+
+Believers say a match this close, in both size and location…
+
+Can’t just be a coincidence.
+
+For more than 60 years, the debate has raged on…
+
+With no one able to prove it either way.
+
+But now Elon Musk’s new AI is finally getting to the bottom of it…
+
+And getting close to the answer.
+
+I recently joined the largest scientific expedition in this site’s recorded history…
+
+And you won’t believe what I uncovered.
+
+https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAxECSjR8HU-kbmGAiMjLFiUjKpnuohVnKzhGJ8qKjz5aLy9s3-ECXmJP7sSD-1BXFIVqoQ96bSim2d9hFjjXkMr4HBBnb3NM4OQM 
+Click here to see the details  and I’ll explain the surprising connection to what I believe is Elon Musk’s next big investment opportunity.
+
+Regards, 
+
+Jeff Brown
+Founder & CEO, Brownstone Research
+
+This ad is sent on behalf of Brownstone Research at 1125 N. Charles Street, Baltimore, MD 21201. If you’re not interested in this opportunity, please 
+https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAxXskinU78Sh15393JvEss27jtHhZSJieNXKz-Cnw8iwReCbkqnc3fwoU2sin08mXFDFBNeiYwdWSEZVimQR_Kpn5K8TnIMs89ik 
+click here  and remove yourself from these offers.
+
+Trading involves risk. The information provided by Maple Brook Report is for informational and educational purposes only and does NOT constitute trading or investment advice. Maple Brook Report, its Editors, Publisher, and affiliates make no guarantee regarding any results that may be obtained from the information provided. Past performance is no guarantee of future results. Recipients are responsible for conducting their own research and due diligence before making any trading, investment, or purchasing decisions and assume full responsibility for any actions taken based on information provided by Maple Brook Report.
+
+If you would like to unsubscribe from receiving offers, click the link below.
+
+This email was sent by: ⠀
+Al. Jerozolimskie 85 Warsaw, Mazowieckie, 02-001, PL
+https://click.news.maplebrookreport.com/profile_center.aspx?qs=ACN7ImQiOjUwOTQsInQiOjc4NjMsInAiOiJQQyIsInMiOjUxfQAzAAAAAAGJk1MAxiqfrZQme00mOXuvLp0OB1HEnUeGBHcxAQDhwtpDFOHyfhxyG_FU7KViZnuPeiloto2fVEWx9HzMn4x6hEXxAOmhLzL5i0f_GTotA7SrwYBMTeqDgoE 
+Update Profile 
+https://click.news.maplebrookreport.com/subscription_center.aspx?qs=ACN7ImQiOjUwOTQsInQiOjc4NjMsInAiOiJTQyIsInMiOjUxfQAzAAAAAAGJk1MAx7yv9sNIunl980TvywcHcrvwVm5_1OJRasb0OMYjMivwcWPfjnMpxJX6eJpx26985FdGQ6caJtqqjg3ldMj-5qRBwy0bCkkIvYeNGLWXaSAL9ArfYeY 
+Unsubscribe and Manage Subscriptions 
+
+
+--uOWJ7FOSw88B=_?:
+Content-Type: text/html;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml">
+<head><!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]--><meta content="text/html; charset=utf-8" http-equiv="Content-Type"/><meta content="width=device-width" name="viewport"/><!--[if !mso]>  <meta content="IE=edge" http-equiv="X-UA-Compatible" /><!--<![endif]-->
+<title></title>
+<!--[if !mso]><!--<![endif]-->
+<style type="text/css">body {
+   margin: 0;
+   padding: 0;
+  }
+
+  table,
+  td,
+  tr {
+   vertical-align: top;
+   border-collapse: collapse;
+  }
+
+  * {
+   line-height: inherit;
+  }
+
+  a[x-apple-data-detectors=true] {
+   color: inherit !important;
+   text-decoration: none !important;
+  }
+	</style>
+<style id="media-query" type="text/css">@media (max-width: 520px) {
+
+   .block-grid,
+   .col {
+    min-width: 320px !important;
+    max-width: 100% !important;
+    display: block !important;
+   }
+
+   .block-grid {
+    width: 100% !important;
+   }
+
+   .col {
+    width: 100% !important;
+   }
+
+   .col_cont {
+    margin: 0 auto;
+   }
+
+   img.fullwidth,
+   img.fullwidthOnMobile {
+    max-width: 100% !important;
+   }
+
+   .no-stack .col {
+    min-width: 0 !important;
+    display: table-cell !important;
+   }
+
+   .no-stack.two-up .col {
+    width: 50% !important;
+   }
+
+   .no-stack .col.num2 {
+    width: 16.6% !important;
+   }
+
+   .no-stack .col.num3 {
+    width: 25% !important;
+   }
+
+   .no-stack .col.num4 {
+    width: 33% !important;
+   }
+
+   .no-stack .col.num5 {
+    width: 41.6% !important;
+   }
+
+   .no-stack .col.num6 {
+    width: 50% !important;
+   }
+
+   .no-stack .col.num7 {
+    width: 58.3% !important;
+   }
+
+   .no-stack .col.num8 {
+    width: 66.6% !important;
+   }
+
+   .no-stack .col.num9 {
+    width: 75% !important;
+   }
+
+   .no-stack .col.num10 {
+    width: 83.3% !important;
+   }
+
+   .video-block {
+    max-width: none !important;
+   }
+
+   .mobile_hide {
+    min-height: 0px;
+    max-height: 0px;
+    max-width: 0px;
+    display: none;
+    overflow: hidden;
+    font-size: 0px;
+   }
+
+   .desktop_hide {
+    display: block !important;
+    max-height: none !important;
+   }
+  }
+	</style>
+</head>
+<body class="clean-body" style="margin: 0; padding: 0; -webkit-text-size-adjust: 100%; background-color: #FFFFFF;"><style type="text/css">
+div.preheader 
+{ display: none !important; } 
+</style>
+<div class="preheader" style="font-size: 1px; display: none !important;">Access 16,000 step-by-step plans with photos and diagrams to make building easy.</div><!--[if IE]><div class="ie-browser"><![endif]-->
+<table bgcolor="#FFFFFF" cellpadding="0" cellspacing="0" class="nl-container" role="presentation" style="table-layout: fixed; vertical-align: top; min-width: 320px; border-spacing: 0; border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #FFFFFF; width: 100%;" valign="top" width="100%">
+<tbody>
+<tr style="vertical-align: top;" valign="top">
+<td style="word-break: break-word; vertical-align: top;" valign="top"><!--[if (mso)|(IE)]><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="background-color:#FFFFFF"><![endif]-->
+<div style="background-color:transparent;">
+<div class="block-grid" style="min-width: 320px; max-width: 500px; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; Margin: 0 auto; background-color: transparent;">
+<div style="border-collapse: collapse;display: table;width: 100%;background-color:transparent;"><!--[if (mso)|(IE)]><table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:transparent;"><tr><td align="center"><table cellpadding="0" cellspacing="0" border="0" style="width:500px"><tr class="layout-full-width" style="background-color:transparent"><![endif]--><!--[if (mso)|(IE)]><td align="center" width="500" style="background-color:transparent;width:500px; border-top: 0px solid transparent; border-left: 0px solid transparent; border-bottom: 0px solid transparent; border-right: 0px solid transparent;" valign="top"><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="padding-right: 0px; padding-left: 0px; padding-top:5px; padding-bottom:5px;"><![endif]-->
+<div class="col num12" style="min-width: 320px; max-width: 500px; display: table-cell; vertical-align: top; width: 500px;">
+<div class="col_cont" style="width:100% !important;"><!--[if (!mso)&(!IE)]>    <div style="border-top:0px solid transparent; border-left:0px solid transparent; border-bottom:0px solid transparent; border-right:0px solid transparent; padding-top:5px; padding-bottom:5px; padding-right: 0px; padding-left: 0px;"><!--<![endif]--><!--[if mso]><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding-right: 10px; padding-left: 10px; padding-top: 10px; padding-bottom: 10px; font-family: Verdana, sans-serif"><![endif]-->
+<div style="color:#393d47;font-family:Verdana, Geneva, sans-serif;line-height:1.5;padding-top:10px;padding-right:10px;padding-bottom:10px;padding-left:10px;">
+<div class="txtTinyMce-wrapper" style="font-size: 12px; line-height: 1.5; font-family: Verdana, Geneva, sans-serif; color: #393d47; mso-line-height-alt: 18px;">
+<hr/>
+<p style="margin: 0; line-height: 1.5; word-break: break-word; text-align: justify; font-family: Verdana, Geneva, sans-serif; font-size: 12px; mso-line-height-alt: 18px; margin-top: 0; margin-bottom: 0;"><b>Editor’s Note:</b> Elon Musk… Noah’s Ark… and $320 trillion in new wealth. This might be the craziest story you’ll hear all year, but it’s coming directly from former tech executive and Silicon Valley insider Jeff Brown, the man who picked Nvidia before it jumped 30,000%. <b><u><a href="https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAu_4Z6F3-VIW6M-P4CtVUuNs2Bk7DVoM1Eq3xRTREKhlAwKsmCfW1q_7zqlfiD1hFg_nGk3VBifV2IvFAS2_yIc9T06aoss7QGUw">Click here to see the details</a></u></b> or read more below.</p>
+<hr/><p style="font-family: Verdana; font-size: 16px; text-align: justify; padding-top:0.5em;">Dear Reader, </p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">In 1959 a Turkish army captain took this aerial photo of Mount Ararat…</p><a href="https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAvGuawjhM1j_c4rOHz8fTV3uM_kOXMhVXsQNbqbcz7DbZnBjSoMaOP8PpH9uNPbLFSQjINpDspm2wWPDZeBcssbliS4YHBbtrTOI"><img alt="Image" src="https://dxi7l1ul0drll.cloudfront.net/image/BrNeaFutEloAi/BrNeaFutEloAi_8.png" style="width: 90%; height: auto; display: block; margin: 0 auto; border-radius: 6px; border: 0;" width="400"/></a><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And spotted a giant, boat-shaped outline… 515 feet long… sitting high in the mountains.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">Almost exactly the size of Noah’s Ark, as described in Genesis 6…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And in almost exactly the place the Bible says the Ark came to rest.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Ever since, this site has divided people.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Skeptics insist it’s just a big rock that happens to look like a ship.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Believers say a match this close, in both size and location…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Can’t just be a coincidence.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;">For more than 60 years, the debate has raged on…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">With no one able to prove it either way.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">But now Elon Musk’s new AI is finally getting to the bottom of it…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And getting close to the answer.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">I recently joined the largest scientific expedition in this site’s recorded history…</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">And you won’t believe what I uncovered.</p>
+<p style="font-family: Verdana; font-size: 16px; text-align: justify;"><b><u><a href="https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAvWSHQcTOSfjbrEiaB0udP7n_z7AYOoUO2RkPhL06OcdjoI4RMI3RtrWj0gMZrpCCiPTXq5vxa6B4GYmFF2CJ9CTniCnu4pMD4O0" style="color: #1a5dab; text-decoration: underline;">Click here to see the details</a></u></b> and I’ll explain the surprising connection to what I believe is Elon Musk’s next big investment opportunity.</p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Regards, </p><p style="font-family: Verdana; font-size: 16px; text-align: justify;">Jeff Brown<br/>
+Founder &amp; CEO, Brownstone Research</p><p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<p style="font-family: Verdana, Geneva, sans-serif; font-size: 16px; text-align: justify"> </p>
+<div style="color:#393d47;font-family:Verdana, Geneva, sans-serif;line-height:1.5;padding-top:10px;padding-right:10px;padding-bottom:10px;padding-left:10px;">
+<div class="txtTinyMce-wrapper" style="font-size: 12px; line-height: 1.5; font-family: Verdana, Geneva, sans-serif; color: #393d47; mso-line-height-alt: 18px;">
+<p style="margin: 0; text-align: justify; line-height: 1.5; word-break: break-word; font-size: 10px; font-family: Verdana, Geneva, sans-serif; mso-line-height-alt: 15px; margin-top: 0; margin-bottom: 0;">This ad is sent on behalf of Brownstone Research at 1125 N. Charles Street, Baltimore, MD 21201. If you’re not interested in this opportunity, please <a href="https://click.news.maplebrookreport.com/?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAvlPoI8guzFvUJortOpC3x0k-h8h5AVN8F8ScUaXElz4fXNWYUw0WcNdgzZfV_hm2lebdA9HOIjd_E13oNV3_v_sBSedMZ98XXIk" rel="noopener noreferrer" target="_blank">click here</a> and remove yourself from these offers.</p>
+<!-- Footer placeholder -->
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; text-align: justify;"> </p>
+<div style="font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; color: #393d47; text-align: justify; margin: 0; padding: 0;">Trading involves risk. The information provided by Maple Brook Report is for informational and educational purposes only and does NOT constitute trading or investment advice. Maple Brook Report, its Editors, Publisher, and affiliates make no guarantee regarding any results that may be obtained from the information provided. Past performance is no guarantee of future results. Recipients are responsible for conducting their own research and due diligence before making any trading, investment, or purchasing decisions and assume full responsibility for any actions taken based on information provided by Maple Brook Report.</div>
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px; text-align: justify;"> </p>
+<p style="margin: 0; line-height: 1.5; word-break: break-word; text-align: center; font-family: Verdana, Geneva, sans-serif; font-size: 10px; mso-line-height-alt: 15px;">If you would like to unsubscribe from receiving offers, click the link below.</p>
+<p style="margin: 0; font-family: Verdana, Geneva, sans-serif; font-size: 10px; line-height: 1.5; mso-line-height-alt: 15px;"> </p>
+</div>
+</div>
+<!--[if mso]></td></tr></table><![endif]-->
+<div style="font-size:16px;text-align:center;font-family:Arial, Helvetica Neue, Helvetica, sans-serif">
+<div class="our-class" style="text-align: center;"><span style="font-size:9px;"><span style="font-family:verdana,geneva,sans-serif;">This email was sent by: <b>⠀</b><br/>
+			Al. Jerozolimskie 85 Warsaw, Mazowieckie, 02-001, PL<br/>
+<a href="https://click.news.maplebrookreport.com/profile_center.aspx?qs=ACN7ImQiOjUwOTQsInQiOjc4NjMsInAiOiJQQyIsInMiOjUxfQAzAAAAAAGJk1MAvwV-nVCM80rpMYXhDh1iXdZ5Vouaxl0V4GMqfxiiFHUZsF7QLR7R1UuMScwsJMOuHuGdYswyQEsayov257oue8xIri4jUyGW4Lc8HZ6qaYpyldZGGSk">Update Profile</a><br/>
+<a href="https://click.news.maplebrookreport.com/subscription_center.aspx?qs=ACN7ImQiOjUwOTQsInQiOjc4NjMsInAiOiJTQyIsInMiOjUxfQAzAAAAAAGJk1MAwByX8uI1QWOpUWLlBGzimjyXMnLHj15BJIXQr99qsJX-bepZVs3OgWJJsng8j9gZTzqrD5DvVVcKydNAJGFXkBbNyyOo6WOlqOLOjcbxS2X8OO6K3GM">Unsubscribe and Manage Subscriptions</a></span></span></div>
+</div>
+<!--[if (!mso)&(!IE)]></div>    <!--<![endif]--></div>
+</div>
+<!--[if (mso)|(IE)]></td></tr></table><![endif]--><!--[if (mso)|(IE)]></td></tr></table></td></tr></table><![endif]--></div>
+</div>
+</div>
+<!--[if (mso)|(IE)]></td></tr></table><![endif]--></div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!--[if (IE)]></div><![endif]--><img src="https://click.news.maplebrookreport.com/open.aspx?qs=ABp7ImQiOjUwOTQsInQiOjc4NjMsInMiOjUxfQAzAAAAAAGJk1MAwfv9e17l-R1NJTM-crK-Bfafc3_gYwS02M06RIW95ghejdX8Y7MORAL3VU6IE1CX0vDcarkRDxgV8dOcnAyB26c&d=510012&bmt=0" width="1" height="1" alt=""></custom></body>
+</html>
+
+--uOWJ7FOSw88B=_?:--
+
+
