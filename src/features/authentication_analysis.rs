@@ -992,7 +992,11 @@ impl FeatureExtractor for AuthenticationFeature {
 
         // Generic identity mismatch: display name claims an identity the throwaway
         // sender domain does not support. Invalidates perfect authentication.
-        let has_identity_mismatch = self.detect_identity_mismatch(context);
+        // A verified sender (aligned DKIM, aged domain) may send as a person ("Gary" at the
+        // shop), but not as another identity.
+        let has_identity_mismatch = self.detect_identity_mismatch(context)
+            && !(crate::features::is_authenticated_established_sender(context)
+                && crate::features::display_name_matches_address(context));
 
         // Check for suspicious domains that shouldn't get authentication bonuses
         let sender_domain = context

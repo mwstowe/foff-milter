@@ -1,0 +1,1094 @@
+Return-Path: <uf0016+bncBC4KB2FKZQNRBQNIUDMQMGQEOFKVQMI@qiegeji1688.com>
+Received: from hotel.baddomain.com (23-95-222-152-host.colocrossing.com [23.95.222.152] (may be forged))
+	by juliett.baddomain.com (8.18.2/8.18.1) with ESMTPS id 6BKHmW5X009327
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Sun, 20 Dec 2026 17:48:32 GMT
+	(envelope-from uf0016+bncBC4KB2FKZQNRBQNIUDMQMGQEOFKVQMI@qiegeji1688.com)
+Authentication-Results: juliett.baddomain.com;
+	dkim=pass (1024-bit key; unprotected) header.d=qiegeji1688.com header.i=@qiegeji1688.com header.b=mN03R+nz
+Received: from mail-pj2-f2.google.com (mail-pj2-f2.google.com [74.125.227.130])
+	by hotel.baddomain.com (8.16.1/8.16.1) with ESMTPS id 6BKHmScZ031464
+	(version=TLSv1.3 cipher=TLS_AES_128_GCM_SHA256 bits=128 verify=OK)
+	for <user@example.com>; Sun, 20 Dec 2026 11:48:28 -0600
+DKIM-Filter: OpenDKIM Filter v2.11.0 hotel.baddomain.com 6BKHmScZ031464
+Authentication-Results: hotel.baddomain.com;
+	dkim=pass (1024-bit key, unprotected) header.d=qiegeji1688.com header.i=@qiegeji1688.com header.a=rsa-sha256 header.s=google header.b=mN03R+nz
+Received: by mail-pj2-f2.google.com with SMTP id 98e67ed59e1d1-3b53479b094sf145882a91.0
+        for <user@example.com>; Sun, 20 Dec 2026 09:48:28 -0800 (PST)
+ARC-Seal: i=3; a=rsa-sha256; t=555-123-4567; cv=pass;
+        d=google.com; s=arc-20260327;
+        b=AsWLQIs7pzEMjMEMt0ggLoqK9k2ytR5hcwKCxanx9qd5finsbmbQXZxBz27nSO+z2Z
+         rBTu2pxabFrjmXX1je2XWyD8UvlTEfwJjexggJfvxeSyM0tLvVpHTqhSySq2RhoBtIIX
+         MidJlKZ+XAz2FV+38eiwsF5C/fldWNxAngK3MvxPE7/kv7BQqzgMC5GcCZehyhTyGudz
+         W9MFWAaNS2xt12qG5YLquSuYEVlYJmlTK0a8p6MZzys5SdZZlr8VU9kDsgCs4zutar1j
+         dskAbdtuoiEAD/s7lXIr5u0i2gq5KjJ2+hRMZJdxbM8fHeHyKXjGPvCSt3wUbXs0IKnJ
+         bBlQ==
+ARC-Message-Signature: i=3; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=reply-to:list-unsubscribe:list-subscribe:list-archive:list-help
+         :list-post:list-id:mailing-list:precedence:mime-version:msip_labels
+         :content-language:accept-language:message-id:date:thread-index
+         :thread-topic:subject:to:from:sender:dkim-signature;
+        bh=480qgvgVGP7+v9S2LDThoLYkBxKcKndKTot4DgHURck=;
+        fh=ML3ie4W9QaPwAf+4Kv83gtDzPgyGyHvpNonu4ihV4gM=;
+        b=Hy1eHttkjrpObENirKZm5Aly4tvr3C9Pa+omSmXpMjmZtAPm59zasfcZKKWQWvIbl7
+         DCoIzwXNY/5Rfrrt/2kFVUroMUQuiy2h4d1X9rikHl8/bTwilOEdsZH9IZUP0CeXCxm7
+         ypb1HlH3c+/F9dn0cc0XSojWDgXCDGCWwyymaB4y+9FWouIHnwNg0cp+SRm37+KULZFK
+         9IJwZfziQNpxNOyoDv+Fg7z18pSWwiNjjEqwDFLGz2PereAdo8ktFiy4QekwHI/Zmq2p
+         MHn3Wcq0p+gI7G6Tek4yHrECieEl4LJzBy50Mbw2hp/sAi4G2NVRSakM7ILmEtJg3b4c
+         N7TQ==;
+        darn=baddomain.com
+ARC-Authentication-Results: i=3; mx.google.com;
+       dkim=pass header.i=@outlook.com header.s=selector1 header.b=LQuIJq9l;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of gyannarobb11071993@outlook.com designates 2a01:111:f403:d10c::1 as permitted sender) smtp.mailfrom=gyannarobb11071993@outlook.com;
+       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=outlook.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=qiegeji1688.com; s=google; t=555-123-4567; x=555-123-4567; darn=baddomain.com;
+        h=reply-to:list-unsubscribe:list-subscribe:list-archive:list-help
+         :list-post:list-id:mailing-list:precedence
+         :x-original-authentication-results:x-original-sender:mime-version
+         :content-type:msip_labels:content-language:accept-language
+         :message-id:date:thread-index:thread-topic:subject:to:from:sender
+         :from:to:cc:subject:date:message-id:reply-to:content-type;
+        bh=480qgvgVGP7+v9S2LDThoLYkBxKcKndKTot4DgHURck=;
+        b=mN03R+nzqqsL8GeCnzZJEHSBYLI/Nj3XxQIL6EIdbkhTdbVEJ6yUXmAqA5kdjoqu7k
+         xCK8Xo3ohIl/gFu4eCkkNG2BEk5ciVEQ+43ChIM4jXNcq+wWIC4sUpPtxh5UV0mS2qu1
+         ONPNMbkDVUhycSUhT5MCm2zqdN96nkWes70cg=
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=555-123-4567; x=555-123-4567;
+        h=reply-to:list-unsubscribe:list-subscribe:list-archive:list-help
+         :list-post:x-spam-checked-in-group:list-id:mailing-list:precedence
+         :x-original-authentication-results:x-original-sender:mime-version
+         :content-type:msip_labels:content-language:accept-language
+         :message-id:date:thread-index:thread-topic:subject:to:from
+         :x-beenthere:x-beenthere:x-gm-message-state:sender:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=480qgvgVGP7+v9S2LDThoLYkBxKcKndKTot4DgHURck=;
+        b=olCE+oD4CNXaME0u2FQdb3CepvKWljrpb/gXpPh6GFPecJEFrOQuGLsqP6Sg0cC6F3
+         mwis2/RoD0TG8oEZo+n+nReIzPPGAtwuPGQgIn6HuZEmn6Sg3a47kjf1E7KfjgqhRMoF
+         atfUcKSM5ib1xvypN/YUYSWWFrJG59oLzpkA/oFCchNwpwntiVHqlpj4T4GOZV85l4Tc
+         STk5UFv5jyMI/wgdPJ54BNjkvwprLdvk89U1td9rTkMg2WfrKoQk996sxQUicM5cdTRa
+         csYfOz2BRO5Nykt2Wj66FPA0wSVW1VupQBmw0tK6R4H4LZXJx5OwhsOPho2odS4CBdXn
+         EcNw==
+Sender: uf0016@qiegeji1688.com
+X-Forwarded-Encrypted: i=3; AL+hErGBRrbGntEHNbzye+EaGqDw07YMAGOxcqB1tneqP+MNon9L54NxwymIp+TeH7sdtBOv0tblmZGT@baddomain.com
+X-Gm-Message-State: AB4q+uGlvBD6me6YfUDkvKW3hRQME1mRJHg9NuR6wW7xTs8iCNIgjT9D
+	ILNWtZCrY8gxvOB1jcQWP1+sVnhdxEI9euaqFcpgLAhQRVB/mCOryuNlWKjCnRyHwZx1
+X-Received: by 2002:a05:690e:450e:10b0:680:9546:110a with SMTP id 956f58d0204a3-681d9ec9c3amr1009052d50.34.1797788901168;
+        Sun, 20 Dec 2026 09:48:21 -0800 (PST)
+X-BeenThere: uf0016@qiegeji1688.com; h="ATskLdchr5JkdTMVtSmXj6Fzsff9cdCUfcPOONQMVT+B8182gg=="
+Received: by 2002:a05:690e:1b62:b0:67f:6a3c:e12e with SMTP id
+ 956f58d0204a3-680b505183els1931353d50.1; Sun, 20 Dec 2026 09:45:36 -0800 (PST)
+X-Forwarded-Encrypted: i=3; AL+hErEfNYZZ45nxT+RRk1QAZ6JZQGtm9RtLE1T/Yy+V9poFUHWAizxYiBNcauoD8/RvEDpZCghwTQU=@qiegeji1688.com
+X-Received: by 2002:a05:690c:3:b0:8b5:3360:f29f with SMTP id 00721157ae682-8b8dcdc47bfmr23273077b3.14.1797788736746;
+        Sun, 20 Dec 2026 09:45:36 -0800 (PST)
+X-BeenThere: user@example.com; h="ATskLddt/5qDhJOnyn4MKZyE86vbT6SRsGFwF2iFEqiWT4UfwQ=="
+Received: by 2002:a05:690e:11c8:b0:67d:81d8:5db0 with SMTP id
+ 956f58d0204a3-680bbedfb23ls2424841d50.1; Sun, 20 Dec 2026 09:45:36 -0800 (PST)
+X-Received: by 2002:a53:ac93:0:b0:680:2dbf:4f0 with SMTP id 956f58d0204a3-681d972e9b6mr1313921d50.1.1797788735921;
+        Sun, 20 Dec 2026 09:45:35 -0800 (PST)
+ARC-Seal: i=2; a=rsa-sha256; t=555-123-4567; cv=pass;
+        d=google.com; s=arc-20260327;
+        b=jsD5GJSR/Hp8E0oKJzvB8akSmTm28k+Lxj54qwlKa2Yhs9JJuxaVWS5x+uKZqa5wYK
+         WMlqWTgQH1rbqmHWC62AqeCwX8K1TSUu8ml1Gu++5rpZnMwY1pUU7lKh5+nq2ZGIxTJs
+         vjnXvkQGcmQgcBwldjwFrd7wCAcgj9LDdyYLGSL9iWFgUVkxUOINxAgSqW+K+ker2J9C
+         VHfkqQjodwekiJW/IuYWfy6/eTjP6ym0COJYfqFog3NPD0bugr3NWSBfK8eCN8Ip/TtE
+         aBMkLJDz2pzHwRc4+aRWm/rIGcBnjj4mIozTuw2SrpQ0bOZVSqfFb1Ptw+qfztcMHx+Y
+         hMKw==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=mime-version:msip_labels:content-language:accept-language
+         :message-id:date:thread-index:thread-topic:subject:to:from
+         :dkim-signature;
+        bh=L2rGUIo9ua2eUA40LTA7L5cjCbQHjhiKKqBhmZv+f3k=;
+        fh=Vj+DZ3mIKeZFNjHfh5f0eyEaLYF0OUdilUZVF2ASGBg=;
+        b=EfWjOmfheoNXIkMBroJU/LDSpagLPFXjnAVZmUilBJWkAw1/eljiCXW+tm5I0vSg4I
+         np8be8AS4DJxnMYMVZ5gshuaJtRYvRjo+2jqpbKOW6UW4UBTqwiHTYRIzNrpPaeVcuEu
+         roudWchvqjRi+41fBzCtIBXK8xK89f6K6ugOpC3B/Jt8X94DeTbsDsnTiBApiRHsnpFZ
+         ANo3A5eT8F5FxlAJ70K4lDtQ2zCpyfAVpTkZ5gXw0LfLUeoWrtFTLf58JzBUlXILGuxT
+         bkwDvSwBTj+O3oI7D4SSP96BxCLS58gVC9S4BOgZjjMm8yLiG9KNLZxZSZ5mKLZvUhRR
+         REkA==;
+        dara=google.com
+ARC-Authentication-Results: i=2; mx.google.com;
+       dkim=pass header.i=@outlook.com header.s=selector1 header.b=LQuIJq9l;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of gyannarobb11071993@outlook.com designates 2a01:111:f403:d10c::1 as permitted sender) smtp.mailfrom=gyannarobb11071993@outlook.com;
+       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=outlook.com
+Received: from SN4PR0501CU005.outbound.protection.outlook.com (mail-southcentralusazolkn190110001.outbound.protection.outlook.com. [2a01:111:f403:d10c::1])
+        by mx.google.com with ESMTPS id 956f58d0204a3-681d94312acsi1849711d50.18.2026.12.20.09.45.35
+        for <user@example.com>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Sun, 20 Dec 2026 09:45:35 -0800 (PST)
+Received-SPF: pass (google.com: domain of gyannarobb11071993@outlook.com designates 2a01:111:f403:d10c::1 as permitted sender) client-ip=2a01:111:f403:d10c::1;
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
+ b=OfF0DkoysdEIc4cDdHBZEAbUKlpXj0RCUE26FBj9LSgNzSn5FalOSFWajtaBKrMG0CvRJmPziXkKQRcxjKh+kIm6yXboP+9Kxstr3Vo4tX6eu1aQh+43uQnw91TOOqo+ifUPEvRe04x5w2UuzS6g2f9qzx80jNCcorEzmeARj4nyDJnszgUur7lnoYSY515HVLYPqh9dKZ9svXRmpehL7F12iBLw8OErZq7LB20BrXqSqacth0fI0mrInK1pI/iC+r2ltHr3/GiU013TuIy7ab9HqmMCpMX72/XWn67cnqd9VSnGrKIlTKjxSwultKKQSrGd/HlZeRmjJXvtWwY+Nw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=L2rGUIo9ua2eUA40LTA7L5cjCbQHjhiKKqBhmZv+f3k=;
+ b=P3DMnALwE308QUnKuwsNt5kUpsy+FNPz8f7cTij1TK8SYpuI+x7iYe89sGkfrZphk/cADt+HeDEfKATSw+iKpf0p7hD7eNHRagoUXncLOpdRRuA8HLU4BUmHOxFRW7XGSWMmyJ0rOHAZW96nXjDNgcntAT+bbEUQ+L0BarJrzEBMX9o1AQ+qvLLeKp1V8IhCIYYQHo6kRUI/zzSHWibY+hrLSS4nXWcQ/+vtaBwRs/krRsVZto1iosZBR+f0o93nilBmpjMuVCNxcchPfYUvfYVg4dGRzi1kyCBFQ7w0S2Tkbfm+0r65HRZFjhpQsaQvGeO8xLBDAkGfW/bu+PNY+Q==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=none; dmarc=none;
+ dkim=none; arc=none
+Received: from CH0PR12MB5329.namprd12.prod.outlook.com (2603:10b6:610:d4::19)
+ by PHXPR12MB999232.namprd12.prod.outlook.com (2603:10b6:510:3cd::14) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.731.13; Sun, 20 Dec
+ 2026 17:45:32 +0000
+Received: from CH0PR12MB5329.namprd12.prod.outlook.com
+ ([fe80::8658:3b96:2c8b:fbbe]) by CH0PR12MB5329.namprd12.prod.outlook.com
+ ([fe80::8658:3b96:2c8b:fbbe%7]) with mapi id 15.21.0731.011; Sun, 20 Dec 2026
+ 17:45:32 +0000
+From: The Holiday Selection <gyannarobb11071993@outlook.com>
+To: "user@example.com" <user@example.com>
+Subject: Your Christmas Gift List Just Got a Whole Lot Better
+Thread-Topic: Your Christmas Gift List Just Got a Whole Lot Better
+Thread-Index: AQHdkKlHOwPZWSFxxES0dd0MaFRO+Q==
+Date: Sun, 20 Dec 2026 17:45:32 +0000
+Message-ID: <CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2@CH0PR12MB5329.namprd12.prod.outlook.com>
+Accept-Language: en-US
+Content-Language: en-US
+X-MS-Has-Attach: yes
+X-MS-TNEF-Correlator: 
+msip_labels: 
+x-ms-publictraffictype: Email
+x-ms-traffictypediagnostic: CH0PR12MB5329:EE_|PHXPR12MB999232:EE_
+x-ms-office365-filtering-correlation-id: b293a5f5-d709-4b51-7fd4-08df5ec10b4a
+x-microsoft-antispam: BCL:0;ARA:14566002|15030799006|555-123-4567|15080799012|45011099003|555-123-4567|555-123-4567|555-123-4567|20031999006|37102599003|31061999003|19110799012|555-123-4567|555-123-4567|39105399006|555-123-4567|555-123-4567|440099028|20055399003|102099032|40105399003|261005200801699003|261007181701699018|555-123-4567|11120399003|23121099006;
+x-microsoft-antispam-message-info: =?iso-8859-1?Q?PXzOg9hXYA6apqjRNhILU8bitw4llF/krtstLW9E/xZqQhxKzFE8Ls0Grb?=
+ =?iso-8859-1?Q?FVkxMYnPfC2HAkTwLFI3KKOeK4TWYkizgx3UdQVn6fc/p0r3TAtPENmv/l?=
+ =?iso-8859-1?Q?kuXo6gWefAeX5Mqx6/u+w9Iaza+YL4+Xl30MQnC5To2TjDQz9nezz9cXeL?=
+ =?iso-8859-1?Q?W6sj4pnGhoJEO4wJ+Gbho7rPBpIX+rcCsTecE74BIUUaZuvwTHsT/2lH0B?=
+ =?iso-8859-1?Q?qDx6Y+bLJ3Rv+ptj8AihB+LJ9QLKdqCeNwl2LWgZVpF2oOWocUraUV+blj?=
+ =?iso-8859-1?Q?bj6O5m4rJRopNjkmuTCpaG7502WfUJu5ehspQwYm+jZ+0Ct7V0tHRC5+9s?=
+ =?iso-8859-1?Q?bxqqREb48EKiyKpNEteo+AX/buQEMW+xzqkIbP9SbOBfV6cJQASTD5T4r5?=
+ =?iso-8859-1?Q?YLlPVzhnnuB9y1nxxHnOfsdPB2Qv4qYjPoub2NNYfnPnnOMqVBZ1vbpNAa?=
+ =?iso-8859-1?Q?a0R9svkeJIw7+Yd+qAWMm6evYF0mDbttnbqn5ZaXI2wqC5MHHgIZwtl0pL?=
+ =?iso-8859-1?Q?UhRVYHDC/a/08xg3VsCfmXGVCtQC3yCQZOUdCxu42o3MRwlkOuJNQ9ib06?=
+ =?iso-8859-1?Q?AXXprMVV1CrJ0AERseba0in+fj+lmFzRnUkuze4fuSHrUbBMxQj4liDCzG?=
+ =?iso-8859-1?Q?G1fzR12wd7vAfqIIaVNHoYiLYZpMoInhlnTckTcgfNyFli0eEZ/X9In2IA?=
+ =?iso-8859-1?Q?ChOou2hqsyI+DtV+tgJM3Gg2C6XMG67NI2+zVlHFy+GWhvwFITqsYFUiry?=
+ =?iso-8859-1?Q?jamZPruxrrAA6gn1z1rAgqzISFIQ9Mon+816SeXxeiDIRUC3sdeXgB3MMr?=
+ =?iso-8859-1?Q?QBtJHnLYqaHUpLwd7lG/kXKZeYsTx8ym+ZHv2nDa/FWiT3rJZoTWd5Q9l/?=
+ =?iso-8859-1?Q?SLgxUb1VxynVoNThQLHSf2lG42J+sQrngguIfVgxwE2wETsWJSPtVxNgax?=
+ =?iso-8859-1?Q?K1PkNC7FJDrAQ6wN/b7eYSjdRTITI3SoPBHnBJhQ1D8cnlGyatdnUs43el?=
+ =?iso-8859-1?Q?Bj3toJnUizHPwmh6XP6jmG17FGC4C1WQulywHi3HnQVY/16lOvTZ69vurQ?=
+ =?iso-8859-1?Q?qKfmfytAPfSiEbOCSdPNWfUqlNaNhowrjE4jvm1i0F4v9n0wZ/+Ew2zy7m?=
+ =?iso-8859-1?Q?nieCDfQW7sNK/1vtmAhabOyTPBtZ9lhq6/h62Ii9odKUusA//M3M9TE7e4?=
+ =?iso-8859-1?Q?TzXIhKMxmm/FuqAbOjNEul4zSuwMvdSn8ps=3D?=
+x-ms-exchange-antispam-messagedata-chunkcount: 1
+x-ms-exchange-antispam-messagedata-0: =?iso-8859-1?Q?vTxQIAr2mnpZvErbKsWj4Lg/paEvEKvqSnpIYDpaF0NASy8Fe1DmiBXZHL?=
+ =?iso-8859-1?Q?y84YuozmJ0wyY6lUE1fJyd/OLy/1TJJSxkYLSn4uuf/qAm7LH8WpWAFrAU?=
+ =?iso-8859-1?Q?fZppsTzw4+hZrQhmnVpQxtFvqTXm1dtVq5gaLpNNl/DULV7GlFogAE/ocw?=
+ =?iso-8859-1?Q?aUmezCiJkihH4f+WLdOCUMTnclPuLfcnUoQzJhxIkXAia2fCdMHzkwiWg4?=
+ =?iso-8859-1?Q?GaeRNOlfvxvrH11XcZwM0QNyWNOveMBAaIWaHoGH5Eqr69xIbxHN83X5zU?=
+ =?iso-8859-1?Q?qBeS3wDaPwdlj/PuK4ASDSQLigczxmc0IeImCegDFOg64GVJNdzqnZsAUc?=
+ =?iso-8859-1?Q?q95ERRLEd8Pxm+IHMQR8KquQknpcm4T/OFTHsVHx6s8rlV/Bxfr2qo089w?=
+ =?iso-8859-1?Q?74NiF+LDrNU2LVxaL7U9af+PhF1poKXglYvb1l1oDOLjHsSUKSYIyQkqCq?=
+ =?iso-8859-1?Q?2RVd2i4EpmeCrsY3ZgBqla+wKJmPAz7SK7cObl2CpVvojZMRJJV0VePb72?=
+ =?iso-8859-1?Q?r4wTBgRbTlK3l8zFaxdaIpFoy078gk1ePX4O0VsDSvJci0WLniEHl1Vhs0?=
+ =?iso-8859-1?Q?egr8M2AH2QL7HFVA6iuGWDdSBxmIL69mKv/OahnDFI2xKhDVDsFP5k6yDv?=
+ =?iso-8859-1?Q?LbRNx1t6niH5psjHOZkR3Znsaj/ztokRoJDUAcsGTmnsQ24tIWPBVw16og?=
+ =?iso-8859-1?Q?YBjGvwOPw9Ry/1sy3Cr0CJetVYW80D2UNQtIKfnkfoAQUcLZIAzFSp7X3s?=
+ =?iso-8859-1?Q?zaJ9axw3G+JY1G6YBB9bHUx406rFX4UPe7Svwewg6ORRZEekBBLJx474V7?=
+ =?iso-8859-1?Q?yaXwfIHQGego87WDFi+nbxPwXFPweYz0xAU9FWNh1bbkq9hr3ac9PHafn4?=
+ =?iso-8859-1?Q?SfFtyJfoFB3Rjc6wVSK0KSSLZ2yrj/hdRiX8VCXoJ7Y1xfU5JPOwCwSaHZ?=
+ =?iso-8859-1?Q?BANbap1V13A7xK5mg7D1drvSQAS4WHM1MF4rwlq9LT9lnkiw1PF4/er2Ar?=
+ =?iso-8859-1?Q?o4aQYVk8bqokMXyyNutYarnPxV62zcEOQGSHtNy/wAvoyc6LAzQkFPDKP2?=
+ =?iso-8859-1?Q?bIs4OyFN6rIWVv4TUbOJfGL5ZoIjmoY8uPoIDU83hybIcymxzTqgPsVjc1?=
+ =?iso-8859-1?Q?0XL/GkLwpPhvBpbN7R8sQY57gUownRUV41taRxOL0VBeoG0rvhMG0/Gdrn?=
+ =?iso-8859-1?Q?tIjbj2nxQVSCu1T0lAJ2QSAXBmsffk1b6aEkqy0WsdK+8Sq1xrHDfYKZtf?=
+ =?iso-8859-1?Q?vRWWIIgVmACV0003A4Ua+lWx30v8U5sgVi40Qsbei+JcXHz1nyw5qcpWI0?=
+ =?iso-8859-1?Q?/hG2HhIGDjDHsqJXOoiSIDZsDRaXlUIhTUbVBDgspqp8H6zOzwU24ESOvg?=
+ =?iso-8859-1?Q?CNCww1CN3KvKW/IvWyTjLn3870POQzdhkUy7If82sqp44UCyZkYlULz0fI?=
+ =?iso-8859-1?Q?9Olz3mJOORsimDJt?=
+Content-Type: multipart/related;
+	boundary="_004_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_";
+	type="multipart/alternative"
+MIME-Version: 1.0
+X-OriginatorOrg: outlook.com
+X-MS-Exchange-CrossTenant-AuthAs: Internal
+X-MS-Exchange-CrossTenant-AuthSource: CH0PR12MB5329.namprd12.prod.outlook.com
+X-MS-Exchange-CrossTenant-RMS-PersistedConsumerOrg: 1234-5678-9012-3456-1234-5678-9012-3456
+X-MS-Exchange-CrossTenant-Network-Message-Id: b293a5f5-d709-4b51-7fd4-08df5ec10b4a
+X-MS-Exchange-CrossTenant-originalarrivaltime: 20 Dec 2026 17:45:32.0494
+ (UTC)
+X-MS-Exchange-CrossTenant-fromentityheader: Hosted
+X-MS-Exchange-CrossTenant-id: 84df9e7f-e9f6-40af-b435-aaaaaaaaaaaa
+X-MS-Exchange-CrossTenant-rms-persistedconsumerorg: 1234-5678-9012-3456-1234-5678-9012-3456
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: PHXPR12MB999232
+X-Original-Sender: gyannarobb11071993@outlook.com
+X-Original-Authentication-Results: mx.google.com;       dkim=pass
+ header.i=@outlook.com header.s=selector1 header.b=LQuIJq9l;       arc=pass
+ (i=1);       spf=pass (google.com: domain of gyannarobb11071993@outlook.com
+ designates 2a01:111:f403:d10c::1 as permitted sender) smtp.mailfrom=gyannarobb11071993@outlook.com;
+       dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=outlook.com
+Precedence: list
+Mailing-list: list uf0016@qiegeji1688.com; contact uf0016+owners@qiegeji1688.com
+List-ID: <uf0016.qiegeji1688.com>
+X-Spam-Checked-In-Group: user@example.com
+X-Google-Group-Id: 979790426165
+List-Post: <https://groups.google.com/a/qiegeji1688.com/group/uf0016/post>, <mailto:uf0016@qiegeji1688.com>
+List-Help: <https://support.google.com/a/qiegeji1688.com/bin/topic.py?topic=25838>,
+ <mailto:uf0016+help@qiegeji1688.com>
+List-Archive: <https://groups.google.com/a/qiegeji1688.com/group/uf0016/>
+List-Subscribe: <https://groups.google.com/a/qiegeji1688.com/group/support/subscribe>,
+ <mailto:support+subscribe@qiegeji1688.com>
+List-Unsubscribe: <mailto:googlegroups-manage+979790426165+unsubscribe@googlegroups.com>,
+ <https://groups.google.com/a/qiegeji1688.com/group/uf0016/subscribe>
+Reply-To: brennahdasia08121998@outlook.com
+X-Greylist: Sender IP whitelisted, not delayed by milter-greylist-4.6.4 (juliett.baddomain.com [172.31.18.8]); Sun, 20 Dec 2026 17:48:32 +0000 (UTC)
+X-Greylist: Sender passed SPF test, not delayed by milter-greylist-4.6.4 (hotel.baddomain.com [23.95.222.152]); Sun, 20 Dec 2026 11:48:28 -0600 (CST)
+
+--_004_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_
+Content-Type: multipart/alternative;
+	boundary="_000_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_"
+
+--_000_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_
+Content-Type: text/plain; charset="UTF-8"
+
+Discover practical picks worth adding to your list.<https://www.qiegeji1688.com/*>
+
+[cid:36338e06-3e72-47ed-88d7-8ae2cd30e53a]<https://www.qiegeji1688.com/*>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+To unsubscribe from this group and stop receiving emails from it, send an email to uf0016+unsubscribe@qiegeji1688.com.
+
+--_000_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html>
+<head>
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Diso-8859-=
+1">
+<style type=3D"text/css" style=3D"display:none;"> P {margin-top:0;margin-bo=
+ttom:0;} </style>
+</head>
+<body dir=3D"ltr">
+<div class=3D"elementToProof" style=3D"font-family: Aptos, Aptos_EmbeddedFo=
+nt, Aptos_MSFontService, Calibri, Helvetica, sans-serif; font-size: 22pt; c=
+olor: rgb(200, 38, 19);">
+<a href=3D"https://www.qiegeji1688.com/*" title=3D"https://www.qiegeji1688.=
+com/*" style=3D"color: rgb(200, 38, 19);"><b>Discover practical picks worth=
+ adding to your list.</b></a></div>
+<div class=3D"elementToProof" style=3D"font-family: Aptos, Aptos_EmbeddedFo=
+nt, Aptos_MSFontService, Calibri, Helvetica, sans-serif; font-size: 22pt; c=
+olor: rgb(0, 0, 0);">
+<b><br>
+</b></div>
+<div class=3D"elementToProof"><a href=3D"https://www.qiegeji1688.com/*" tit=
+le=3D"https://www.qiegeji1688.com/*" style=3D"text-decoration: none;"><img =
+id=3D"image_0" style=3D"max-width: 681px;" size=3D"873321" data-outlook-tra=
+ce=3D"F:1|T:1" src=3D"cid:36338e06-3e72-47ed-88d7-8ae2cd30e53a"></a></div>
+<span style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService,=
+ Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);"><br=
+>
+</span>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+<div style=3D"font-family: Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, =
+Calibri, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);">
+<br>
+</div>
+</body>
+</html>
+
+<p></p>
+
+To unsubscribe from this group and stop receiving emails from it, send an e=
+mail to <a href=3D"mailto:uf0016+unsubscribe@qiegeji1688.com">uf0016+unsubs=
+cribe@qiegeji1688.com</a>.<br />
+
+--_000_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_--
+
+--_004_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_
+Content-Type: image/png; name="2026-12-20_17h30_02.png"
+Content-Description: 2026-12-20_17h30_02.png
+Content-Disposition: inline; filename="2026-12-20_17h30_02.png"; size=873321;
+	creation-date="Sun, 20 Dec 2026 17:44:43 GMT";
+	modification-date="Sun, 20 Dec 2026 17:44:52 GMT"
+Content-ID: <36338e06-3e72-47ed-88d7-8ae2cd30e53a>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4
+AAAAAElFTkSuQmCC
+
+--_004_CH0PR12MB5329A9E0E6C4A332E6BE0301DA5A2CH0PR12MB5329namp_--
+

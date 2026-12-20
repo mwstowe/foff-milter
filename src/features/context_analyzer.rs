@@ -2396,6 +2396,9 @@ impl FeatureExtractor for ContextAnalyzer {
                 // Rented-list promotions disclose the real advertiser in the footer
                 "this ad is sent on behalf of",
                 "remove yourself from these offers",
+                // Partner promotions relayed by a newsletter
+                "from our partners at",
+                "opinions may differ from ours",
             ];
             if paid_promo_patterns.iter().any(|p| body_lower.contains(p)) {
                 total_score += 100;
@@ -3053,7 +3056,7 @@ impl FeatureExtractor for ContextAnalyzer {
 
         // Holiday/seasonal giveaway scams (more specific to actual scam patterns)
         let seasonal_giveaway_regex = crate::static_regex!(
-            r"(?i)\b(thanksgiving|christmas|holiday|black.*friday).*(claim.*from|giveaway.*from|gift.*from|you.*won|congratulations.*selected|prize.*awaits)\b"
+            r"(?i)\b(thanksgiving|christmas|holiday|black[\s-]*friday)\b[^\n]{0,60}?\b(?:(?:claim|giveaway|gift)\s+(?:\w+\s+){0,2}from|you(?:['\u{2019}]ve|\s+have)?\s+won|congratulations[^\n]{0,40}selected|prize\s+awaits)\b"
         );
         if seasonal_giveaway_regex.is_match(&combined_text) {
             // Check if this is from a legitimate business (reduce false positives)
@@ -3226,10 +3229,18 @@ impl FeatureExtractor for ContextAnalyzer {
         }
 
         // Mystery box scam detection
+        // "Mystery box" alone is a retail promotion; the scam is the lost/unclaimed-parcel
+        // story around it.
         let mystery_box_regex = crate::static_regex!(
-            r"(?i)\b(mystery box|lost items|unclaimed treasures|abandoned packages|undelivered packages)\b"
+            r"(?i)\b(lost items|unclaimed treasures|abandoned packages|undelivered packages)\b"
         );
-        if mystery_box_regex.is_match(&combined_text) {
+        let mystery_box_term = crate::static_regex!(r"(?i)\bmystery box(?:es)?\b");
+        let parcel_story = crate::static_regex!(
+            r"(?i)\b(unclaimed|lost\s+(?:items|packages|luggage|parcels)|abandoned|undelivered|(?:been|you.re)\s+(?:chosen|selected)|(?:complete|take)\s+(?:our|a|the)\s+(?:quick\s+)?survey)\b"
+        );
+        if mystery_box_regex.is_match(&combined_text)
+            || (mystery_box_term.is_match(&combined_text) && parcel_story.is_match(&combined_text))
+        {
             total_score += 60;
             all_evidence.push("Mystery box scam pattern detected".to_string());
         }

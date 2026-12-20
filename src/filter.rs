@@ -507,6 +507,8 @@ pub struct MailContext {
     /// Age in days of the From domain's registrable domain (WHOIS, cached). `None` when not
     /// looked up or unknown -- unknown must never be treated as established.
     pub sender_domain_age_days: Option<u32>,
+    /// Age of the domain hosting a Google Group the message came through
+    pub list_domain_age_days: Option<u32>,
     /// Feature analysis of this message, computed once per evaluation after the context
     /// is final. Read it through `FilterEngine::feature_analysis`, which computes it when
     /// it isn't set yet.
@@ -553,6 +555,7 @@ impl Default for MailContext {
             media_spam_score: 0,
             domain_registry: None,
             sender_domain_age_days: None,
+            list_domain_age_days: None,
             feature_analysis: None,
             sender_domain_cname: None,
             from_host_resolves: None,
@@ -1223,6 +1226,7 @@ impl FilterEngine {
                 media_spam_score: context.media_spam_score,
                 domain_registry: context.domain_registry.clone(),
                 sender_domain_age_days: context.sender_domain_age_days,
+                list_domain_age_days: context.list_domain_age_days,
                 feature_analysis: context.feature_analysis.clone(),
                 sender_domain_cname: context.sender_domain_cname.clone(),
                 from_host_resolves: context.from_host_resolves.clone(),
@@ -1270,6 +1274,7 @@ impl FilterEngine {
             media_spam_score: context.media_spam_score,
             domain_registry: context.domain_registry.clone(),
             sender_domain_age_days: context.sender_domain_age_days,
+            list_domain_age_days: context.list_domain_age_days,
             feature_analysis: context.feature_analysis.clone(),
             sender_domain_cname: context.sender_domain_cname.clone(),
             from_host_resolves: context.from_host_resolves.clone(),
@@ -2754,6 +2759,29 @@ impl FilterEngine {
             context_with_attachments.sender_domain_age_days = self
                 .lookup_sender_domain_age(&context_with_attachments)
                 .await;
+        }
+
+        // A Google Group is free on any Workspace domain, so Google Groups headers say
+        // nothing about the list unless its domain has standing. Look up the group domain's age.
+        let is_google_group = {
+            let h = &context_with_attachments.headers;
+            h.keys().any(|k| {
+                k.eq_ignore_ascii_case("x-google-group-id")
+                    || k.eq_ignore_ascii_case("mailing-list")
+            }) || h.iter().any(|(k, v)| {
+                k.eq_ignore_ascii_case("list-id") && v.to_lowercase().contains("groups.google.com")
+            })
+        };
+        if is_google_group {
+            if let Some(domain) = Self::list_domain(&context_with_attachments) {
+                let checker = &self.domain_age_checker;
+                let root = checker.extract_root_domain(&domain);
+                context_with_attachments.list_domain_age_days = checker
+                    .get_domain_info(&root)
+                    .await
+                    .ok()
+                    .and_then(|i| i.age_days);
+            }
         }
 
         // The ESP and domain reputation features check whether the envelope sender's
@@ -5373,6 +5401,31 @@ impl FilterEngine {
                 findings.push(format!(
                     "personal {from_host} sender with a List-Unsubscribe on {host}"
                 ));
+            }
+        }
+
+        // An ad that is just a picture: a line or two of text around an image, from a sender
+        // with no verified standing. Inline `cid:` images count; tracking pixels do not.
+        let image = crate::static_regex!(r"(?i)<img\b[^>]*>");
+        let one_pixel =
+            crate::static_regex!(r#"(?i)\b(?:width|height)\s*=\s*["']?1(?:px)?["'\s>/]"#);
+        if image
+            .find_iter(body)
+            .any(|m| !one_pixel.is_match(m.as_str()))
+            && !crate::features::is_authenticated_established_sender(context)
+        {
+            let boilerplate = crate::static_regex!(
+                r"(?i)unsubscribe|opt[\s-]*out|view\s+(?:this\s+)?(?:email|message|in)|privacy|click\s+here|\u{a9}|all rights reserved"
+            );
+            let text = crate::features::visible_text(body);
+            let message_chars: usize = text
+                .split(['.', '!', '?', '\n'])
+                .filter(|sentence| !boilerplate.is_match(sentence))
+                .map(|sentence| sentence.chars().filter(|c| c.is_alphanumeric()).count())
+                .sum();
+            if message_chars < 80 {
+                score += 40;
+                findings.push("image-led message with almost no text".to_string());
             }
         }
 
@@ -9292,7 +9345,17 @@ impl FilterEngine {
         // Forged/self-declared list on a throwaway domain: disqualifies legitimacy.
         let is_forged_self_declared_list = self_declared_only && gibberish_sender_domain;
 
+        // Google Groups headers on a group hosted by a young domain: anyone can create one
+        // and add recipients, so the headers prove nothing about a list the user chose.
+        let young_google_group = has_google_groups
+            && !has_transactional_service
+            && !has_crowdfunding_platform
+            && context
+                .list_domain_age_days
+                .is_some_and(|age| age < crate::features::ESTABLISHED_DOMAIN_MIN_AGE_DAYS);
+
         let is_legitimate = has_mailing_list_infrastructure
+            && !young_google_group
             && !has_spam_content
             && !has_unicode_obfuscation
             && !self.has_suspicious_unsubscribe_links(context)
@@ -10746,15 +10809,19 @@ impl FilterEngine {
             "holiday decoration",
         ];
 
-        for pattern in product_patterns {
-            if content_lower.contains(pattern) {
-                // Higher score if from suspicious domain
-                if domain.ends_with(".digital") || domain.contains("tax") {
-                    log::debug!("Product sales spam from suspicious domain: {}", pattern);
-                    return 50;
-                }
-                return 30;
+        // One of these words alone ("festive", "christmas tree") is ordinary retail copy;
+        // the spam stacks several.
+        let hits = product_patterns
+            .iter()
+            .filter(|p| content_lower.contains(**p))
+            .count();
+        if hits >= 2 {
+            // Higher score if from suspicious domain
+            if domain.ends_with(".digital") || domain.contains("tax") {
+                log::debug!("Product sales spam from suspicious domain");
+                return 50;
             }
+            return 30;
         }
 
         0
@@ -10783,6 +10850,31 @@ impl FilterEngine {
         }
         let client = context.client_ip.map(|ip| (ip, context.smtp_authenticated));
         classify_origin(client, &received_hops(&received), &our_ips)
+    }
+
+    /// Registrable domain that hosts the mailing list: the List-Id host, else the
+    /// Sender header's domain. Google's own group domains are not a list host.
+    fn list_domain(context: &MailContext) -> Option<String> {
+        let header = |name: &str| {
+            context
+                .headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(name))
+                .map(|(_, v)| v.as_str())
+        };
+        let from_list_id = header("list-id").and_then(|v| {
+            let id = v.split(['<', '>']).nth(1).unwrap_or(v).trim();
+            id.contains('.')
+                .then(|| DomainUtils::registrable_domain(&id.to_lowercase()))
+        });
+        let from_sender = header("sender")
+            .and_then(|v| RE_EMAIL_ADDR.find(v))
+            .and_then(|m| m.as_str().rsplit('@').next().map(str::to_lowercase))
+            .map(|d| DomainUtils::registrable_domain(&d));
+        from_list_id
+            .into_iter()
+            .chain(from_sender)
+            .find(|d| !d.is_empty() && d != "google.com" && d != "googlegroups.com")
     }
 
     /// Domain of the envelope sender (Return-Path), lowercased.
@@ -11916,7 +12008,11 @@ mod credential_phishing_tests {
             ["link into cloud storage (files.s3.us-east-1.amazonaws.com)"]
         );
         // Images hosted in storage are fine
-        context.body = Some("<img src=\"https://bucket.s3.amazonaws.com/logo.png\">".into());
+        context.body = Some(
+            "<p>Your monthly statement is ready, and we have added some new features to the \
+             account pages this month.</p><img src=\"https://bucket.s3.amazonaws.com/logo.png\">"
+                .into(),
+        );
         assert!(anomalies(&context).is_empty());
     }
 
@@ -11973,6 +12069,30 @@ mod credential_phishing_tests {
             );
         }
         assert!(anomalies(&phish("https://x.example/?u=a%5Bb&v=%25")).is_empty());
+    }
+
+    #[test]
+    fn picture_with_a_line_of_text_is_an_anomaly() {
+        let mut context = phish("https://www.sender-domain.example/");
+        context.body = Some(
+            "<style>P {margin:0}</style><p>Discover practical picks.</p><img src=\"cid:abc\">\
+             <p>To unsubscribe from this group, send an email to x@y.example.</p>"
+                .into(),
+        );
+        assert_eq!(
+            anomalies(&context),
+            ["image-led message with almost no text"]
+        );
+        // A tracking pixel is not a picture
+        context.body =
+            Some("<p>Hi.</p><img src=\"http://t.example/p.gif\" width=\"1\" height=\"1\">".into());
+        assert!(anomalies(&context).is_empty());
+        // Real text around the picture
+        context.body = Some(format!(
+            "<img src=\"cid:abc\"><p>{}</p>",
+            "We are writing to tell you about the changes to your account this month. ".repeat(3)
+        ));
+        assert!(anomalies(&context).is_empty());
     }
 
     #[test]

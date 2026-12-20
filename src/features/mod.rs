@@ -255,6 +255,35 @@ pub fn visible_text(body: &str) -> std::borrow::Cow<'_, str> {
     std::borrow::Cow::Owned(markup.replace_all(body, " ").into_owned())
 }
 
+/// Whether the From display name is consistent with the address it comes from: a person
+/// writing as themselves ("Gary" <gary@shop.example>) rather than as some other
+/// identity ("Consumer Cellular Deals" <jokes@unrelated.example>). A short display
+/// name, at least one word of which is part of the address's local part or the reverse.
+pub fn display_name_matches_address(context: &MailContext) -> bool {
+    let from = context.from_header.as_deref().unwrap_or("");
+    let Some((display, rest)) = from.split_once('<') else {
+        return false;
+    };
+    let local: String = rest
+        .split('@')
+        .next()
+        .unwrap_or("")
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .collect::<String>()
+        .to_lowercase();
+    let words: Vec<String> = display
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_lowercase)
+        .collect();
+    local.len() >= 3
+        && words.len() <= 2
+        && words
+            .iter()
+            .any(|w| w.len() >= 3 && (local.contains(w.as_str()) || w.contains(local.as_str())))
+}
+
 /// A message sent on someone's behalf by a service, in the form
 /// `"person@example.org via SurveyMonkey" <member@surveymonkeyuser.com>`: the display
 /// name names the service, the service's name is in the From domain, Reply-To is the
@@ -625,5 +654,41 @@ mod actionable_tests {
         m.headers
             .insert("reply-to".into(), "claims@other.example".into());
         assert!(has_actionable_content(&m));
+    }
+}
+
+#[cfg(test)]
+mod display_name_tests {
+    use super::display_name_matches_address;
+    use crate::MailContext;
+
+    fn from(header: &str) -> MailContext {
+        MailContext {
+            from_header: Some(header.to_string()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_person_writing_as_themselves_matches() {
+        assert!(display_name_matches_address(&from(
+            "\"Gary\" <gary@shop.example>"
+        )));
+        assert!(display_name_matches_address(&from(
+            "Gary Smith <gary.smith@shop.example>"
+        )));
+    }
+
+    #[test]
+    fn another_identity_does_not() {
+        assert!(!display_name_matches_address(&from(
+            "\"Consumer Cellular Deals\" <jokes@unrelated.example>"
+        )));
+        assert!(!display_name_matches_address(&from(
+            "Acme Support <jokes@unrelated.example>"
+        )));
+        assert!(!display_name_matches_address(&from(
+            "jokes@unrelated.example"
+        )));
     }
 }

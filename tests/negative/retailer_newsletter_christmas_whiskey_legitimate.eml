@@ -1,0 +1,2461 @@
+Return-Path: <bounce-kl_17757832294-kl_101101ma75457g6bcjag-h-0310cae018=2@9738.klaviyodns.com>
+Received: from hotel.baddomain.com (23-95-222-152-host.colocrossing.com [23.95.222.152] (may be forged))
+	by juliett.baddomain.com (8.18.2/8.18.1) with ESMTPS id 6BKHUj5S008704
+	(version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 bits=256 verify=NO)
+	for <user@example.com>; Sun, 20 Dec 2026 17:30:46 GMT
+	(envelope-from bounce-kl_17757832294-kl_101101ma75457g6bcjag-h-0310cae018=2@9738.klaviyodns.com)
+Authentication-Results: juliett.baddomain.com;
+	dkim=pass (1024-bit key; unprotected) header.d=shared.klaviyomail.com header.i=@shared.klaviyomail.com header.b=fyYRKvy+;
+	dkim=pass (1024-bit key; unprotected) header.d=send.blackwellswines.com header.i=@send.blackwellswines.com header.b=ALbC65Cj
+Received: from kl-203-20-21.kmta.shared.klaviyomail.com (kl-203-20-21.kmta.shared.klaviyomail.com [170.203.20.21])
+	by hotel.baddomain.com (8.16.1/8.16.1) with ESMTPS id 6BKHUhRY031198
+	(version=TLSv1.3 cipher=TLS_AES_128_GCM_SHA256 bits=128 verify=NO)
+	for <user@example.com>; Sun, 20 Dec 2026 11:30:44 -0600
+DKIM-Filter: OpenDKIM Filter v2.11.0 hotel.baddomain.com 6BKHUhRY031198
+Authentication-Results: hotel.baddomain.com;
+	dkim=pass (1024-bit key, unprotected) header.d=shared.klaviyomail.com header.i=@shared.klaviyomail.com header.a=rsa-sha256 header.s=def1 header.b=fyYRKvy+;
+	dkim=pass (1024-bit key, unprotected) header.d=send.blackwellswines.com header.i=@send.blackwellswines.com header.a=rsa-sha256 header.s=mtd1 header.b=ALbC65Cj
+X-Mailer-Info-Extra2: 7191069e05:0nFmajJmNndTN0UzNh1WMwETMwEzXstGAzBQb
+ vNmLulWYt9GZkFmYAV2dvR3ctBgcAEjMucTMuQjLwEDAw9GAxITLwITLzAjMtw2aA42bA
+ UjMyAQavBQbvNmLslWYt9WepZXYstmLkVmchh2cuEGdttmLxITLwITLzAjMtw2aAg2bAI
+ zXodWaoBgbtBwN3kDAp1GAt92YuMXZul2dzxGbld3ajFGbi5CZuV2cuMzaAJTP4EDMlF2
+ YwEzMw0CatcWYqNmY2c2N1QTN3EWbxATMxATMfx2atQTOyIzM4cTN3cTMfx2atU2YuV3b
+ iBgZtBgMfh2ZphGAtBAN5IjMzgzN1czNx8FbrBAbAcUQKNkQ2c0N1QTN3EUTxATMxATMA
+ kGA91nIsFWduFWbiojI4JCLicFMDFVWxEVWWRjWXRDVSZEM5kVN3EUQNFDMiojItRnIsE
+ zM4cDO3cTO3EjOiQnIsIiVxAVTXR0QQFlTHFkSDJkNHdTN0UzNB1UMwIiOi0mIsMzM4cD
+ O3cTO3EjOiQHaiwSM6ISbhNmIsICO2EnRmFkI6IyYisnOicFMDFVWxEVWWRjWXRDVSZEM
+ 5kVN3EUQNFDMisHIAMGAmhTNmFGOlhjY0ATN++
+X-Mailer-Info: 10.sGbfFzN3UzN4MjMykDN.sGbfFDMxEDMx0WY3UDN1czZ2I2YqF2Z.02c092d
+ lBkYhRGZv1WYp5mLj9Wb.gsnIwETTBF0N1kVOwYkUURzVaRjVZFVMZF1QwclI6snIjJiOiEkZGFn
+ N4ICLiMWYtJiOxwiIoRnI6EzN5czN4cDOzMDLi0mI6ICMx0UQ3UDN1czR2I0QKF0ROFFUDR0VNBV
+ MWJCLiQnI6EzN5czN4cDOzEDLiQXbiojIwETTBF0N1kVOwYkUURzVaRjVZFVMZF1QwclIsICeioj
+ ItFmb1FGbi0Xf..EDMxEDMx0UQ3UDN1czR2I0QKF0R..
+X-Mailer-Info-Extra: 0310cae018:0wRBp0QCZzR3UDN1cTQNFDMxEDMxAQaA0XfiwW
+ Y15WYtJiOignIsIyVwMUUZFTUZZFNadFNUJlRwkTW1cTQB1UMwIiOi0GdiwSMzgzN4czN
+ 5cTM6ICdiwiIWFDUNdFRDBVUOdUQKNkQ2c0N1QTN3EUTxAjI6ISbiwyMzgzN4czN5cTM6
+ ICdoJCLxojItF2YiwiI4YTcGZWQiojIjJye6IyVwMUUZFTUZZFNadFNUJlRwkTW1cTQB1
+ UMwIyegAwYA02bj5ibpFWbvRGZhJGQld3b0NXb++
+Received: from unknown (HELO kmta-worker-prod-go-7785988bcf-wmf2p) (kmta-send@vmta.klaviyomail.com@10.6.221.57)
+  by kmta-mta-blue-0386e08c6f53b6eaa.servers.clovesoftware.com with SMTP; 20 Dec 2026 17:30:38 -0000
+CFBL-Address: fbl@kmta.shared.klaviyomail.com; report=arf
+Date: Sun, 20 Dec 2026 17:30:33 +0000
+List-Unsubscribe:
+ <https://manage.kmail-lists.com/subscriptions/unsubscribe?a=AfFq68&c=01FMK4TN8VTAWHRY8FC9GPFWP6&k=4620505515ac34e02683c07769bc8c64&st=gAAAAABrKA2WPgQm8KZtDA6jmhaQULHyjclOK0UMGZQf3so8GygP2wONQ4x7tTYAK8beuyHAdj1Hv4CEnkILbBzlGxUsfBHEA90nCxADGh_I21bYx1lqqSo%3D&m=01MA75457G6BCJAGNQPCDWMP1V&r=01MAA75Y90FRT4WZ4VYQ1YQC0W>,
+ <mailto:unsub1-01FMK4TN8VTAWHRY8FC9GPFWP6-IFTEM4JWHA======@shared.klaviyomail.com?subject=request%20unsubscribe%20ME6UCZSGOE3DQJTDHUYDCRSNJM2FITRYKZKECV2IKJMTQRSDHFDVARSXKA3CM2Z5GQ3DEMBVGA2TKMJVMFRTGNDFGAZDMOBTMMYDONZWHFRGGODDGY2CM43UHVTUCQKBIFAUE4SLIEZFOUDHKFWTQS22ORCECNTKNVUGCUKVJREHS2TDNRHUWMCVJVDVUULGGNZW6OCHPFTVAMTXJ5HFCNDYG52FIWKBJM4GEZLVPFEECZDKGFEHMNCDIVXGWSKMMJBHU3CHPBKXGZSCJBCUCOJQNZBXQQKEI5UF6SJSGFRFS6BRNRYXCU3PEUZUIJTNHUYDCTKBG42TINJXI43EEQ2KIFDU4UKQINCFOTKQGFLCM4R5GAYU2QKBG42VSOJQIZJFINCXLI2FMWKRGFMVCQZQK4======>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+MIME-Version: 1.0
+Message-ID: <01MAA75Y90FRT4WZ4VYQ1YQC0W@klaviyomail.com>
+Subject:
+ =?UTF-8?q?=F0=9F=90=BE_A_Very_Westie_Christmas:_Four_Exclusive_Private_Ba?=
+ =?UTF-8?q?rrels!?=
+X-Kmail-Account: AfFq68
+X-Kmail-Message: 01MA75457G6BCJAGNQPCDWMP1V
+X-Kmail-Ops: 01FMK4TN8VTAWHRY8FC9GPFWP6
+X-Report-Abuse: Please report any spam or abuse to: abuse@klaviyo.com
+DKIM-Signature: a=rsa-sha256; bh=ywmUBSs9nC23lXVe1aSxfpGUTMK7WykleyuH2UXG9HI=;
+ c=relaxed/relaxed; d=shared.klaviyomail.com;
+ h=DKIM-Signature:List-Unsubscribe-Post:CFBL-Address:Date:Subject:From:To:Message-ID:List-Unsubscribe:Subject:From:To:CC:Date:CFBL-Feedback-ID:CFBL-Address;
+ s=def1; t=555-123-4567; v=1;
+ b=fyYRKvy+UOvXo5IeLNGy76nf+cfT088M9Uz+Y8YFLiMKFC0aiPAPwdX/5ZPp6SY0ibVETVkL
+ q2JrlUllKiV2/PyHC//emP5L4RAbZwTDiLKfAahNdEh0g8WDdoI7T4pB7RqEW3QV8pyhupsK44i
+ Pn3Tw37Co++0Wv3iA4KyuBFg=
+DKIM-Signature: a=rsa-sha256; bh=ywmUBSs9nC23lXVe1aSxfpGUTMK7WykleyuH2UXG9HI=;
+ c=relaxed/relaxed; d=send.blackwellswines.com;
+ h=List-Unsubscribe-Post:CFBL-Address:Date:Subject:From:To:Message-ID:List-Unsubscribe:Subject:From:To:CC:Date:CFBL-Feedback-ID:CFBL-Address;
+ s=mtd1; t=555-123-4567; v=1;
+ b=ALbC65CjDLMl4Mh3YXt1FNnBSZIdqDgu2NEH5kI2H/qbqnbmjgPH7dQWg73zG6tR3UBk6r4C
+ biOf6jZJkIQVWQseG1zwUHY5/57PzY61xJlf7cyGlbGh+7jbvLnzf9jPnWr0FO5pbkC414c/yGI
+ lJwCBIciPuZbzysmGlSPmQwY=
+From: "Gary" <gary@blackwellswines.com>
+To: "Pat Doe" <user@example.com>
+Content-Type: multipart/alternative;
+ boundary=03ab74dbbd42f1286be7e8adb905b7aecc83712af59dec093fcdf0bd137b
+X-Greylist: Sender IP whitelisted, not delayed by milter-greylist-4.6.4 (juliett.baddomain.com [172.31.18.8]); Sun, 20 Dec 2026 17:30:46 +0000 (UTC)
+X-Greylist: Sender passed SPF test, not delayed by milter-greylist-4.6.4 (hotel.baddomain.com [23.95.222.152]); Sun, 20 Dec 2026 11:30:45 -0600 (CST)
+X-Spam-Flag: YES
+
+--03ab74dbbd42f1286be7e8adb905b7aecc83712af59dec093fcdf0bd137b
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=UTF-8
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[BOURBON](https://www.blackwellswines.com/collections/bourbon)
+
+[SCOTCH](https://www.blackwellswines.com/collections/scotch)
+
+[TEQUILA](https://www.blackwellswines.com/collections/tequila)
+
+[COGNAC](https://www.blackwellswines.com/collections/cognac)
+
+Hi Pat,
+
+Bean: Sheldon, what could possibly make Christmas more special than an exce=
+ptional private barrel?
+
+Sheldon: Four exceptional private barrels, obviously!
+
+Bean: Exactly! Two extraordinary Rare Character releases, our very own Knob=
+ Creek and the return of Ten Year Tail Wag!
+
+Sheldon: Four distinctive whiskeys you won't find anywhere else?
+
+Bean: Exclusively Blackwell's, each with our official paw print of approval=
+!
+
+Sheldon: Now that's what I call a Very Merry Westie Christmas! =F0=9F=90=BE
+
+=E2=80=8B
+
+This Christmas, we're celebrating something particularly close to our heart=
+s =E2=80=94 our very own exclusive private barrel selections.
+
+Each barrel tells a different story, showcasing exceptional craftsmanship, =
+distinctive character and our passion for discovering extraordinary whiskey=
+. These aren't just bottles we've discovered. They're barrels we've selecte=
+d exclusively for you.
+
+=F0=9F=A5=83 [Rare Character =C3=97 Blackwell's KHR =E2=80=9CNine Years in =
+the Making=E2=80=9D 10 Year 4 Month Single Barrel Kentucky Straight Bourbon=
+ Whiskey](https://www.blackwellswines.com/collections/blackwells-pick)
+
+BLACKWELL'S EXCLUSIVE | 10 YEARS & 4 MONTHS | 117.66 PROOF | 36% RYE
+
+Originally selected at nine years old, this exceptional bourbon continued t=
+o mature until it surpassed its very own name! Wonderfully tropical and fru=
+it-forward, discover luscious stewed peaches, ripe berries, honey and vanil=
+la custard, followed by grilled pineapple, cinnamon and rich caramel.
+
+=F0=9F=8E=88 [Rare Character =C3=97 Blackwell's R80 =E2=80=9CDrift=E2=80=9D=
+ 8 Year 1 Month Single Barrel Kentucky Straight Rye Whiskey](https://www.bl=
+ackwellswines.com/collections/blackwells-pick)
+
+BLACKWELL'S EXCLUSIVE | 80% RYE | 117.12 PROOF
+
+Take the road less traveled with our latest Rare Character collaboration. M=
+atured for eight years and one month, Drift delivers luxurious cr=C3=A8me b=
+r=C3=BBl=C3=A9e, refreshing spearmint, cherry cordial, lemon pound cake, ri=
+ch caramel and creamy nougat, followed by lingering black pepper, brown sug=
+ar and vanilla.
+
+=F0=9F=90=BE [Knob Creek Single Barrel Select =E2=80=9CWestie Proof Unleash=
+ed=E2=80=9D Kentucky Straight Bourbon Whiskey](https://www.blackwellswines.=
+com/collections/blackwells-pick)
+
+BLACKWELL'S PRIVATE BARREL | CASK STRENGTH | 126.8 PROOF
+
+Bold, distinctive and full of character =E2=80=94 rather like two little We=
+sties we know! Our exclusive Knob Creek private barrel celebrates tradition=
+al Kentucky bourbon craftsmanship, combining remarkable cask-strength inten=
+sity with individual barrel character and unmistakable Westie personality.
+
+=F0=9F=8F=86 [Penelope Estate Collection 10 Year Old =E2=80=9CTen Year Tail=
+ Wag=E2=80=9D Single Barrel Straight Bourbon Whiskey](https://www.blackwell=
+swines.com/collections/blackwells-pick)
+
+BACK IN STOCK | BLACKWELL'S EXCLUSIVE | 10 YEARS OLD | 110 PROOF
+
+Our beloved Ten Year Tail Wag is back just in time for Christmas! Selected =
+from Penelope's prestigious Estate Collection, this exceptional high-rye si=
+ngle-barrel bourbon showcases a decade of maturation, delivering rich caram=
+el, creamy vanilla, ripe cherries and warming rye spice.
+
+=E2=80=8B
+
+=F0=9F=8E=81 From Our Barrels to Your Christmas Tree
+
+There's something particularly special about owning a whiskey that cannot b=
+e found anywhere else.
+
+Four individually selected barrels. Four distinctive personalities. Four ex=
+traordinary expressions of our passion for whiskey discovery.
+
+Whether you're searching for an unforgettable Christmas gift or something t=
+ruly distinctive for your own collection, these exclusive releases represen=
+t the very spirit of Blackwell's.
+
+=F0=9F=8E=84[=E2=80=8B](https://www.blackwellswines.com/collections/blackwe=
+lls-pick)[SHOP OUR EXCLUSIVE PRIVATE BARREL RELEASES](https://www.blackwell=
+swines.com/collections/blackwells-pick)
+
+One-of-a-kind barrels. Limited availability. Exclusively Blackwell's. Once =
+these individual barrels are gone, they cannot be replicated.
+
+Thank you for joining us on our extraordinary whiskey adventures throughout=
+ 2026. We can't wait to share even more exceptional discoveries with you in=
+ 2027!
+
+Have a Very Merry Westie Christmas!
+
+Bean & Sheldon =F0=9F=90=BE
+
+Your Chief Discovery Officers at Blackwell's Wines & Spirits.
+
+$10 OFF ON ANYTHING FOR YOUR FIRST APP PURCHASE
+
+=F0=9F=90=BE Want rare bottles, flash sales, and VIP perks faster than we c=
+an chase a tennis ball? =F0=9F=93=B2 Download the Blackwell=E2=80=99s App o=
+n iOS or Android,=C2=A0LOG IN and AUTOMATICALLY get $10 OFF your first orde=
+r! No Minimum Spend. One tap, endless treasures=E2=80=94straight from our p=
+aws to your pocket. =F0=9F=A5=83
+
+[Apple App](https://apps.apple.com/us/app/blackwells-wine-spirits/id6747836=
+568)
+
+[Google App](https://play.google.com/store/apps/details?id=3Dcom.blackwells=
+wines&pli=3D1)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[New Releases](https://www.blackwellswines.com/collections/blackwells-pick)
+
+[Image of Maker's Mark "Dita's Blend" Private Selection Bourbon Whisky](htt=
+ps://blackwells-wines.myshopify.com/products/makers-mark-blackwells-pick-bo=
+urbon-whisky)
+
+[Maker's Mark "Dita's Blend" Private Selection Bourbon Whisky](https://blac=
+kwells-wines.myshopify.com/products/makers-mark-blackwells-pick-bourbon-whi=
+sky)
+
+$60.00   $75.00
+
+[Shop now](https://blackwells-wines.myshopify.com/products/makers-mark-blac=
+kwells-pick-bourbon-whisky)
+
+[Image of Maker's Mark "Nikolai's Blend" Private Selection Bourbon Whisky](=
+https://blackwells-wines.myshopify.com/products/makers-mark-nikolais-blend-=
+private-selection-bourbon-whisky)
+
+[Maker's Mark "Nikolai's Blend" Private Selection Bourbon Whisky](https://b=
+lackwells-wines.myshopify.com/products/makers-mark-nikolais-blend-private-s=
+election-bourbon-whisky)
+
+$60.00   $75.00
+
+[Shop now](https://blackwells-wines.myshopify.com/products/makers-mark-niko=
+lais-blend-private-selection-bourbon-whisky)
+
+[Image of George Dickel 15 Year Old Single Barrel "Blackwell's Barrel" Tenn=
+essee Whisky ](https://blackwells-wines.myshopify.com/products/copy-of-geor=
+ge-dickel-15-years-old-single-barrel-tennessee-whisky)
+
+[George Dickel 15 Year Old Single Barrel "Blackwell's Barrel" Tennessee Whi=
+sky](https://blackwells-wines.myshopify.com/products/copy-of-george-dickel-=
+15-years-old-single-barrel-tennessee-whisky)
+
+$55.00
+
+[Shop now](https://blackwells-wines.myshopify.com/products/copy-of-george-d=
+ickel-15-years-old-single-barrel-tennessee-whisky)
+
+[Sip Ship](https://www.blackwellswines.com/pages/sip-n-ship)
+
+[Sip Smarter](https://www.blackwellswines.com/pages/thanksgiving-sale)
+
+CONNECT WITH US
+
+[Twitter](https://twitter.com/BlackwellsWines)
+[Facebook](https://www.facebook.com/blackwellswines/)
+[Instagram](https://www.instagram.com/blackwellsbuzz/)
+[Custom](mailto:cheers@blackwellswines.com)
+
+=C2=A9 2026 Blackwell's Wines & Spirits. All Rights Reserved
+5620 Geary Blvd San Francisco, CA 94121
+
+[Payment Method](https://www.blackwellswines.com/)
+
+No longer want to receive these emails? [Unsubscribe](https://manage.kmail-=
+lists.com/subscriptions/unsubscribe?a=3DAfFq68&c=3D01FMK4TN8VTAWHRY8FC9GPFW=
+P6&k=3D4620505515ac34e02683c07769bc8c64&st=3DgAAAAABrKA2WPgQm8KZtDA6jmhaQUL=
+HyjclOK0UMGZQf3so8GygP2wONQ4x7tTYAK8beuyHAdj1Hv4CEnkILbBzlGxUsfBHEA90nCxADG=
+h_I21bYx1lqqSo%3D&m=3D01MA75457G6BCJAGNQPCDWMP1V&r=3D01MAA75Y90FRT4WZ4VYQ1Y=
+QC0W).
+--03ab74dbbd42f1286be7e8adb905b7aecc83712af59dec093fcdf0bd137b
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=UTF-8
+
+<!DOCTYPE html><html xmlns=3D"http://www.w3.org/1999/xhtml" xmlns:o=3D"urn:=
+schemas-microsoft-com:office:office" xmlns:v=3D"urn:schemas-microsoft-com:v=
+ml"><head>
+<title>
+</title>
+<!--[if !mso]><!-->
+<meta content=3D"IE=3Dedge" http-equiv=3D"X-UA-Compatible">
+<!--<![endif]-->
+<meta content=3D"text/html; charset=3Dutf-8" http-equiv=3D"Content-Type">
+<meta content=3D"width=3Ddevice-width, initial-scale=3D1" name=3D"viewport"=
+>
+<!--[if mso]>
+        <noscript>
+        <xml>
+        <o:OfficeDocumentSettings>
+          <o:AllowPNG/>
+          <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+        </xml>
+        </noscript>
+        <![endif]-->
+<!--[if lte mso 11]>
+        <style type=3D"text/css" data-inliner=3D"ignore">
+          .mj-outlook-group-fix { width:100% !important; }
+        </style>
+        <![endif]-->
+<!--[if !mso]><!--><!--<![endif]-->
+<style>a:not([name]) {color:#D3A943;text-decoration:underline}
+a:link {color:#D3A943;text-decoration:underline}
+a:visited {color:#D3A943;text-decoration:underline}
+a:active {color:#D3A943;text-decoration:underline}
+a:hover {color:#D3A943;text-decoration:underline}</style><style>@import url=
+(https://static-forms.klaviyo.com/fonts/api/v1/AfFq68/custom_fonts.css);
+#outlook a {
+    padding: 0
+    }
+body {
+    margin: 0;
+    padding: 0;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%
+    }
+table, td {
+    border-collapse: collapse;
+    mso-table-lspace: 0;
+    mso-table-rspace: 0
+    }
+img {
+    border: 0;
+    line-height: 100%;
+    outline: none;
+    text-decoration: none;
+    -ms-interpolation-mode: bicubic
+    }
+p {
+    display: block;
+    margin: 13px 0
+    }
+@media only screen and (min-width: 480px) {
+    .mj-column-per-100 {
+        width: 100% !important;
+        max-width: 100%
+        }
+    }
+@media only screen and (max-width: 480px) {
+    div.kl-row.colstack div.kl-column {
+        display: block !important;
+        width: 100% !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    .component-wrapper .mob-no-spc {
+        padding-left: 0 !important;
+        padding-right: 0 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    td.kl-img-base-auto-width {
+        width: 100% !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    .kl-product-cell-stack {
+        display: block !important;
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important
+        }
+    }
+@media screen and (max-width: 480px) {
+    .kl-sl-stk {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 0 9px !important;
+        text-align: center !important
+        }
+    .kl-sl-stk.lbls {
+        padding: 0 !important
+        }
+    .kl-sl-stk.spcblk {
+        display: none !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    td.mobile-only {
+        display: table-cell !important
+        }
+    div.mobile-only {
+        display: block !important
+        }
+    table.mobile-only {
+        display: table !important
+        }
+    .desktop-only {
+        display: none !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    .table-mobile-only {
+        display: table-cell !important;
+        max-height: none !important
+        }
+    .table-mobile-only.block {
+        display: block !important
+        }
+    .table-mobile-only.inline-block {
+        display: inline-block !important
+        }
+    .table-desktop-only {
+        max-height: 0 !important;
+        display: none !important;
+        mso-hide: all !important;
+        overflow: hidden !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    body.mce-content-body, /* NOTE: needed for internal tinymce styles */.k=
+l-text > div, .kl-table-subblock > div, .kl-split-subblock > div {
+        font-size: 16px !important;
+        line-height: 1.3 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    h1 {
+        font-size: 34px !important;
+        line-height: 1.3 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    h2 {
+        font-size: 30px !important;
+        line-height: 1.3 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    h3 {
+        font-size: 22px !important;
+        line-height: 1.3 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    h4 {
+        font-size: 20px !important;
+        line-height: 1.3 !important
+        }
+    }
+@media only screen and (max-width: 480px) {
+    .root-container {
+        width: 100% !important
+        }
+    .root-container-spacing {
+        padding: 10px !important
+        }
+    .content-padding {
+        padding-left: 0 !important;
+        padding-right: 0 !important
+        }
+    .content-padding.kl-first {
+        padding-top: 0 !important
+        }
+    .content-padding.kl-last {
+        padding-bottom: 0 !important
+        }
+    .kl-column > .component-wrapper {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: unset !important
+        }
+    .kl-text {
+        padding-right: 18px !important;
+        padding-left: 18px !important
+        }
+    }</style></head>
+<body style=3D"word-spacing:normal;background-color:#FFFFFF;">
+<div style=3D"display:none;font-size:1px;color:#ffffff;line-height:1px;max-=
+height:0px;max-width:0px;opacity:0;overflow:hidden;">
+      Rare Character, Knob Creek and Penelope. Exclusively ours.=E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=
+=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =
+=E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=
+=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=
+=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =E2=80=87=CD=
+=8F =E2=80=87=CD=8F =E2=80=87=CD=8F =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=
+=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =
+=C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD =C2=AD
+    </div>
+<!-- TRACKING_PIXEL_TOP -->
+<div class=3D"root-container" id=3D"bodyTable" style=3D"background-position=
+:left top; background-repeat:repeat; background-size:auto; background-color=
+:#FFF">
+<div class=3D"root-container-spacing" style=3D"font-size:0; padding-bottom:=
+20px; padding-top:10px">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding kl-first" style=3D"padding-left:0; padding-ri=
+ght:0; padding-top:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_0">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/768b6927-e685-43da-aab5-580d8869a3ba.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_1">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/56626e4a-06ab-4c8b-97a3-8506279e6ab0.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding" style=3D"padding-left:0; padding-right:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:150px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:25%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-button" style=3D"font-size:0px;padding:0px=
+;word-break:break-word;" vertical-align=3D"middle">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#3F3E50" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:16px;font-weight:700;letter-spacing:0px;line-height:100%;mso-padding-=
+alt:15px 15px 15px 15px;text-decoration:none;text-transform:none;background=
+:#3F3E50;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:block; background:#3F=
+3E50; font-family:Arial; font-size:16px; font-weight:700; line-height:100%;=
+ letter-spacing:0; margin:0; text-transform:none; padding:15px 15px 15px 15=
+px; mso-padding-alt:0; border-radius:5px" target=3D"_blank" href=3D"https:/=
+/ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_2">
+              BOURBON
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if true]><td style=3D"vertical-align:top;width:150px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:25%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-button" style=3D"font-size:0px;padding:0px=
+;word-break:break-word;" vertical-align=3D"middle">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#3F3E50" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:16px;font-weight:700;letter-spacing:0px;line-height:100%;mso-padding-=
+alt:15px 15px 15px 15px;text-decoration:none;text-transform:none;background=
+:#3F3E50;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:block; background:#3F=
+3E50; font-family:Arial; font-size:16px; font-weight:700; line-height:100%;=
+ letter-spacing:0; margin:0; text-transform:none; padding:15px 15px 15px 15=
+px; mso-padding-alt:0; border-radius:5px" target=3D"_blank" href=3D"https:/=
+/ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_3">
+              SCOTCH
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if true]><td style=3D"vertical-align:top;width:150px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:25%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-button" style=3D"font-size:0px;padding:0px=
+;word-break:break-word;" vertical-align=3D"middle">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#3F3E50" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:16px;font-weight:700;letter-spacing:0px;line-height:100%;mso-padding-=
+alt:15px 15px 15px 15px;text-decoration:none;text-transform:none;background=
+:#3F3E50;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:block; background:#3F=
+3E50; font-family:Arial; font-size:16px; font-weight:700; line-height:100%;=
+ letter-spacing:0; margin:0; text-transform:none; padding:15px 15px 15px 15=
+px; mso-padding-alt:0; border-radius:5px" target=3D"_blank" href=3D"https:/=
+/ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_4">
+              TEQUILA
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if true]><td style=3D"vertical-align:top;width:150px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:25%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-button" style=3D"font-size:0px;padding:0px=
+;word-break:break-word;" vertical-align=3D"middle">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#3F3E50" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:16px;font-weight:700;letter-spacing:0px;line-height:100%;mso-padding-=
+alt:15px 15px 15px 15px;text-decoration:none;text-transform:none;background=
+:#3F3E50;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:block; background:#3F=
+3E50; font-family:Arial; font-size:16px; font-weight:700; line-height:100%;=
+ letter-spacing:0; margin:0; text-transform:none; padding:15px 15px 15px 15=
+px; mso-padding-alt:0; border-radius:5px" target=3D"_blank" href=3D"https:/=
+/ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_5">
+              COGNAC
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding" style=3D"padding-left:0; padding-right:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:30px;padding-right:30px;padding-bottom:30px;padding-left:30px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-text" style=3D"font-size:0px;padding:0px;p=
+adding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-b=
+reak:break-word;">
+<div style=3D"font-family:'Josefin Sans', 'Century Gothic', CenturyGothic, =
+AppleGothic, sans-serif;font-size:18px;font-style:Normal;font-weight:400;le=
+tter-spacing:0px;line-height:1.3;text-align:center;color:#2E2F3F;"><p style=
+=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-b=
+ottom:1em; text-align:center"><span style=3D"color: rgb(63, 62, 80); font-s=
+ize: 18px;">Hi Pat,</span></p><p style=3D"margin-bottom:0; margin-left:=
+0; margin-right:0; margin-top:0; padding-bottom:1em"><strong style=3D"font-=
+weight: 700;">Bean:</strong> Sheldon, what could possibly make Christmas mo=
+re special than an exceptional private barrel?</p><p style=3D"margin-bottom=
+:0; margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em"><stron=
+g style=3D"font-weight: 700;">Sheldon:</strong> Four exceptional private ba=
+rrels, obviously!</p><p style=3D"margin-bottom:0; margin-left:0; margin-rig=
+ht:0; margin-top:0; padding-bottom:1em"><strong style=3D"font-weight: 700;"=
+>Bean:</strong> Exactly! Two extraordinary Rare Character releases, our ver=
+y own Knob Creek and the return of Ten Year Tail Wag!</p><p style=3D"margin=
+-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em"=
+><strong style=3D"font-weight: 700;">Sheldon:</strong> Four distinctive whi=
+skeys you won't find anywhere else?</p><p style=3D"margin-bottom:0; margin-=
+left:0; margin-right:0; margin-top:0; padding-bottom:1em"><strong style=3D"=
+font-weight: 700;">Bean:</strong> Exclusively Blackwell's, each with our of=
+ficial paw print of approval!</p><p style=3D"margin-bottom:0; margin-left:0=
+; margin-right:0; margin-top:0; padding-bottom:1em"><strong style=3D"font-w=
+eight: 700;">Sheldon:</strong> Now that's what I call a Very Merry Westie C=
+hristmas! =F0=9F=90=BE</p><div>=E2=80=8B</div><p style=3D"margin-bottom:0; =
+margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em">This Chris=
+tmas, we're celebrating something particularly close to our hearts =E2=80=
+=94 our very own exclusive private barrel selections.</p><p style=3D"margin=
+-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em"=
+>Each barrel tells a different story, showcasing exceptional craftsmanship,=
+ distinctive character and our passion for discovering extraordinary whiske=
+y. These aren't just bottles we've discovered. They're barrels we've select=
+ed exclusively for you.</p><h3 style=3D"color:#2E2F3F; font-family:&quot;Jo=
+sefin Sans&quot;, &quot;Century Gothic&quot;, CenturyGothic, AppleGothic, s=
+ans-serif; font-size:24px; font-style:Normal; font-weight:700; letter-spaci=
+ng:0; line-height:1.3; margin:0; margin-bottom:0; text-align:center">=F0=9F=
+=A5=83 <a rel=3D"noopener noreferrer nofollow" style=3D"color:#D3A943; text=
+-decoration:underline" target=3D"_blank" href=3D"https://ctrk.klclick.com/l=
+/01MAA7A9D3PAYV6C8VQ99PQ031_6"><span style=3D"font-size: 22px;">Rare Charac=
+ter =C3=97 Blackwell's KHR =E2=80=9CNine Years in the Making=E2=80=9D 10 Ye=
+ar 4 Month Single Barrel Kentucky Straight Bourbon Whiskey</span></a></h3><=
+p style=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; pa=
+dding-bottom:1em"><strong style=3D"font-weight: 700;">BLACKWELL'S EXCLUSIVE=
+ | 10 YEARS &amp; 4 MONTHS | 117.66 PROOF | 36% RYE</strong></p><p style=3D=
+"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bott=
+om:1em">Originally selected at nine years old, this exceptional bourbon con=
+tinued to mature until it surpassed its very own name! Wonderfully tropical=
+ and fruit-forward, discover luscious stewed peaches, ripe berries, honey a=
+nd vanilla custard, followed by grilled pineapple, cinnamon and rich carame=
+l.</p><h3 style=3D"color:#2E2F3F; font-family:&quot;Josefin Sans&quot;, &qu=
+ot;Century Gothic&quot;, CenturyGothic, AppleGothic, sans-serif; font-size:=
+24px; font-style:Normal; font-weight:700; letter-spacing:0; line-height:1.3=
+; margin:0; margin-bottom:0; text-align:center">=F0=9F=8E=88 <a rel=3D"noop=
+ener noreferrer nofollow" style=3D"color:#D3A943; text-decoration:underline=
+" target=3D"_blank" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ9=
+9PQ031_7"><span style=3D"font-size: 22px;">Rare Character =C3=97 Blackwell'=
+s R80 =E2=80=9CDrift=E2=80=9D 8 Year 1 Month Single Barrel Kentucky Straigh=
+t </span>Rye Whiskey</a></h3><p style=3D"margin-bottom:0; margin-left:0; ma=
+rgin-right:0; margin-top:0; padding-bottom:1em"><strong style=3D"font-weigh=
+t: 700;">BLACKWELL'S EXCLUSIVE | 80% RYE | 117.12 PROOF</strong></p><p styl=
+e=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-=
+bottom:1em">Take the road less traveled with our latest Rare Character coll=
+aboration. Matured for eight years and one month, Drift delivers luxurious =
+cr=C3=A8me br=C3=BBl=C3=A9e, refreshing spearmint, cherry cordial, lemon po=
+und cake, rich caramel and creamy nougat, followed by lingering black peppe=
+r, brown sugar and vanilla.</p><h3 style=3D"color:#2E2F3F; font-family:&quo=
+t;Josefin Sans&quot;, &quot;Century Gothic&quot;, CenturyGothic, AppleGothi=
+c, sans-serif; font-size:24px; font-style:Normal; font-weight:700; letter-s=
+pacing:0; line-height:1.3; margin:0; margin-bottom:0; text-align:center">=
+=F0=9F=90=BE <a rel=3D"noopener noreferrer nofollow" style=3D"color:#D3A943=
+; text-decoration:underline" target=3D"_blank" href=3D"https://ctrk.klclick=
+.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_8"><span style=3D"font-size: 22px;">Knob =
+Creek Single Barrel Select =E2=80=9CWestie Proof Unleashed=E2=80=9D Kentuck=
+y Straight Bourbon Whiskey</span></a></h3><p style=3D"margin-bottom:0; marg=
+in-left:0; margin-right:0; margin-top:0; padding-bottom:1em"><strong style=
+=3D"font-weight: 700;">BLACKWELL'S PRIVATE BARREL | CASK STRENGTH | 126.8 P=
+ROOF</strong></p><p style=3D"margin-bottom:0; margin-left:0; margin-right:0=
+; margin-top:0; padding-bottom:1em">Bold, distinctive and full of character=
+ =E2=80=94 rather like two little Westies we know! Our exclusive Knob Creek=
+ private barrel celebrates traditional Kentucky bourbon craftsmanship, comb=
+ining remarkable cask-strength intensity with individual barrel character a=
+nd unmistakable Westie personality.</p><h3 style=3D"color:#2E2F3F; font-fam=
+ily:&quot;Josefin Sans&quot;, &quot;Century Gothic&quot;, CenturyGothic, Ap=
+pleGothic, sans-serif; font-size:24px; font-style:Normal; font-weight:700; =
+letter-spacing:0; line-height:1.3; margin:0; margin-bottom:0; text-align:ce=
+nter">=F0=9F=8F=86 <a rel=3D"noopener noreferrer nofollow" style=3D"color:#=
+D3A943; text-decoration:underline" target=3D"_blank" href=3D"https://ctrk.k=
+lclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_9"><span style=3D"font-size: 22px;"=
+>Penelope Estate Collection 10 Year Old =E2=80=9CTen Year Tail Wag=E2=80=9D=
+ Single Barrel Straight Bourbon Whiskey</span></a></h3><p style=3D"margin-b=
+ottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em"><=
+strong style=3D"font-weight: 700;">BACK IN STOCK | BLACKWELL'S EXCLUSIVE | =
+10 YEARS OLD | 110 PROOF</strong></p><p style=3D"margin-bottom:0; margin-le=
+ft:0; margin-right:0; margin-top:0; padding-bottom:1em">Our beloved Ten Yea=
+r Tail Wag is back just in time for Christmas! Selected from Penelope's pre=
+stigious Estate Collection, this exceptional high-rye single-barrel bourbon=
+ showcases a decade of maturation, delivering rich caramel, creamy vanilla,=
+ ripe cherries and warming rye spice.</p><div>=E2=80=8B</div><h3 style=3D"c=
+olor:#2E2F3F; font-family:&quot;Josefin Sans&quot;, &quot;Century Gothic&qu=
+ot;, CenturyGothic, AppleGothic, sans-serif; font-size:24px; font-style:Nor=
+mal; font-weight:700; letter-spacing:0; line-height:1.3; margin:0; margin-b=
+ottom:0; text-align:center">=F0=9F=8E=81 From Our Barrels to Your Christmas=
+ Tree</h3><p style=3D"margin-bottom:0; margin-left:0; margin-right:0; margi=
+n-top:0; padding-bottom:1em">There's something particularly special about o=
+wning a whiskey that cannot be found anywhere else.</p><p style=3D"margin-b=
+ottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bottom:1em">F=
+our individually selected barrels. Four distinctive personalities. Four ext=
+raordinary expressions of our passion for whiskey discovery.</p><p style=3D=
+"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-bott=
+om:1em">Whether you're searching for an unforgettable Christmas gift or som=
+ething truly distinctive for your own collection, these exclusive releases =
+represent the very spirit of Blackwell's.</p><h2 style=3D"color:#2E2F3F; fo=
+nt-family:&quot;Josefin Sans&quot;, &quot;Century Gothic&quot;, CenturyGoth=
+ic, AppleGothic, sans-serif; font-size:32px; font-style:Normal; font-weight=
+:700; letter-spacing:0; line-height:1.3; margin:0; margin-bottom:0; text-al=
+ign:center">=F0=9F=8E=84<a rel=3D"noopener noreferrer nofollow" style=3D"co=
+lor:#D3A943; text-decoration:underline" target=3D"_blank" href=3D"https://c=
+trk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_10"><span style=3D"font-size: =
+22px;">=E2=80=8B</span></a><a rel=3D"noopener noreferrer nofollow" style=3D=
+"color:#D3A943; text-decoration:underline" target=3D"_blank" href=3D"https:=
+//ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_11"><span style=3D"font-siz=
+e: 22px;">SHOP OUR EXCLUSIVE PRIVATE BARREL RELEASES</span></a></h2><p styl=
+e=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-=
+bottom:1em"><em>One-of-a-kind barrels. Limited availability. Exclusively Bl=
+ackwell's. Once these individual barrels are gone, they cannot be replicate=
+d.</em></p><p style=3D"margin-bottom:0; margin-left:0; margin-right:0; marg=
+in-top:0; padding-bottom:1em">Thank you for joining us on our extraordinary=
+ whiskey adventures throughout 2026. We can't wait to share even more excep=
+tional discoveries with you in 2027!</p><p style=3D"margin-bottom:0; margin=
+-left:0; margin-right:0; margin-top:0; padding-bottom:1em"><strong style=3D=
+"font-weight: 700;">Have a Very Merry Westie Christmas!</strong></p><p styl=
+e=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-=
+bottom:1em"><strong style=3D"font-weight: 700;">Bean &amp; Sheldon =F0=9F=
+=90=BE</strong></p><p style=3D"margin-bottom:0; margin-left:0; margin-right=
+:0; margin-top:0; padding-bottom:0"><em>Your Chief Discovery Officers at Bl=
+ackwell's Wines &amp; Spirits.</em></p></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding" style=3D"padding-left:0; padding-right:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"background-color:#F8F2E6;vertical-align:top;padding=
+-top:30px;padding-right:30px;padding-bottom:30px;padding-left:30px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-text" style=3D"font-size:0px;padding:0px;p=
+adding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-b=
+reak:break-word;">
+<div style=3D"font-family:'Josefin Sans', 'Century Gothic', CenturyGothic, =
+AppleGothic, sans-serif;font-size:18px;font-style:Normal;font-weight:400;le=
+tter-spacing:0px;line-height:1.3;text-align:center;color:#2E2F3F;"><p data-=
+end=3D"2221" data-start=3D"2096" style=3D"margin-bottom:0; margin-left:0; m=
+argin-right:0; margin-top:0; padding-bottom:1em"><strong>$10 OFF ON ANYTHIN=
+G FOR YOUR FIRST APP PURCHASE</strong></p>
+<p data-end=3D"2221" data-start=3D"2096" style=3D"margin-bottom:0; margin-l=
+eft:0; margin-right:0; margin-top:0; padding-bottom:1em">=F0=9F=90=BE Want =
+rare bottles, flash sales, and VIP perks faster than we can chase a tennis =
+ball? =F0=9F=93=B2 Download the Blackwell=E2=80=99s App on iOS or Android,&=
+nbsp;<strong>LOG IN</strong> and <strong>AUTOMATICALLY</strong> get <strong=
+>$10 OFF</strong> your first order! <strong>No Minimum Spend. </strong>One =
+tap, endless treasures=E2=80=94straight from our paws to your pocket. =F0=
+=9F=A5=83<!--EndFragment--><br><!--EndFragment--></p>
+<div><span style=3D"font-size: 18px;"><!--EndFragment--></span></div></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:300px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:50%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:300px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_12">
+<img alt=3D"Apple App" src=3D"https://d3k81ch9hvuctc.cloudfront.net/company=
+/AfFq68/images/2ced39f0-b48c-489b-b4c5-cb5a1a8f11b4.png" style=3D"border:0;=
+ height:auto; line-height:100%; max-width:100%; outline:none; text-decorati=
+on:none; display:block; font-size:13px; width:100%" title=3D"Apple App" wid=
+th=3D"300">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if true]><td style=3D"vertical-align:top;width:300px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:50%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:300px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_13">
+<img alt=3D"Google App" src=3D"https://d3k81ch9hvuctc.cloudfront.net/compan=
+y/AfFq68/images/5c3b4b0a-5c54-4cdd-8694-4e64f0a38652.png" style=3D"border:0=
+; height:auto; line-height:100%; max-width:100%; outline:none; text-decorat=
+ion:none; display:block; font-size:13px; width:100%" title=3D"Google App" w=
+idth=3D"300">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding" style=3D"padding-left:0; padding-right:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_14">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/9138696a-563f-449b-a6b1-a8ef40f4569e.gif" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_15">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/a9906dab-8445-4396-8f89-6faba1687c36.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_16">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/99c2dbc3-497c-4da4-b4f8-7dc46eca0783.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_17">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/c08b28b4-01e6-42e3-8e48-e4c3aa753e94.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_18">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/5d455ce1-1aee-493e-9168-259961f27f0e.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_19">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/b328596c-50b5-4d9d-a3b3-3f68059ffae9.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_20">
+<img alt=3D"New Releases" src=3D"https://cdn.klaviyomail.com/company/AfFq68=
+/images/3df626d9-ddf3-4412-a0d5-34f8fd46eae0.png" style=3D"border:0; height=
+:auto; line-height:100%; max-width:100%; outline:none; text-decoration:none=
+; display:block; font-size:13px; width:100%" title=3D"New Releases" width=
+=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:9px;padding-right:18=
+px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"left" style=3D"font-size:0px;padding:0px;word-break:break-word=
+;">
+<div style=3D"font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:13=
+px;line-height:1;text-align:left;color:#000000;"><!--[if true]><table class=
+=3D"kl-product" role=3D"presentation" width=3D"100%" style=3D"all:unset;opa=
+city:0;"><tr><![endif]-->
+<!--[if false]></td></tr></table><![endif]-->
+<div class=3D"kl-product" style=3D"display:table;width:100%;height:100%">
+<!--[if true]><td width=3D"33.333333333333336%" style=3D"vertical-align:top=
+;""><![endif]-->
+<!--[if !true]><!--><div class=3D"kl-product-cell-stack" style=3D"display:t=
+able-cell;vertical-align:top;font-size:0;width:33.333333333333336%;"><!--<!=
+[endif]-->
+<table cellpadding=3D"0" cellspacing=3D"0" height=3D"100%" role=3D"presenta=
+tion" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td style=3D"font-size:0px;padding:10px 10px 10px 10px;word-break:break-wor=
+d;vertical-align:top;">
+<table align=3D"left" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" clas=
+s=3D"kl-product-subblock" style=3D"table-layout:fixed;height:100%;" width=
+=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center">
+<a style=3D"color:#D3A943; text-decoration:underline" href=3D"https://ctrk.=
+klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_21">
+<img alt=3D"Image of Maker's Mark &quot;Dita's Blend&quot; Private Selectio=
+n Bourbon Whisky" src=3D"https://cdn.shopify.com/s/files/1/0363/8621/files/=
+Maker_s_Mark_Dita_s_Blend_Private_Selection_Bourbon_Whisky.jpg?v=3D17449355=
+90" style=3D"border:0; height:auto; line-height:100%; max-width:100%; outli=
+ne:none; text-decoration:none; display:block; width:auto; max-height:125px"=
+ width=3D"176">
+</a>
+</td>
+</tr>
+<tr><td align=3D"center"><table align=3D"center"><tbody><tr><td align=3D"ce=
+nter" style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:700;font-=
+style:Normal;text-align:center;letter-spacing:0px;padding-top:5px;padding-b=
+ottom:0px;line-height:1.3;"><a style=3D"color:#2E2F3F; text-decoration:unde=
+rline; font-family:&quot;Josefin Sans&quot;, &quot;Century Gothic&quot;, Ce=
+nturyGothic, AppleGothic, sans-serif; font-size:18px; font-weight:700; font=
+-style:Normal; text-align:center; letter-spacing:0; padding-top:5px; paddin=
+g-bottom:0; line-height:1.3" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3P=
+AYV6C8VQ99PQ031_22">Maker's Mark "Dita's Blend" Private Selection Bourbon W=
+hisky</a></td></tr></tbody></table></td></tr>
+<tr>
+<td align=3D"center">
+<table align=3D"center">
+<tbody><tr>
+<td align=3D"center">
+<span style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:400;font-=
+style:Normal;text-align:center;letter-spacing:0px;padding-top:5px;padding-b=
+ottom:0px;padding-left:1.5px;padding-right:1.5px;line-height:1.3;display:in=
+line-block;">
+                      $60.00
+                  </span>
+<span style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:400;font-=
+style:Normal;text-decoration:line-through;letter-spacing:0px;padding-top:5p=
+x;padding-bottom:0px;padding-left:1.5px;padding-right:1.5px;line-height:1.3=
+;display:inline-block;">
+                    $75.00
+                  </span></td>
+</tr>
+</tbody></table></td>
+</tr>
+<tr><td style=3D"height:100%;"></td></tr>
+<tr><td align=3D"center" style=3D"padding-top:9px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#CFA958" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:18px;font-style:normal;font-weight:700;letter-spacing:0px;line-height=
+:1.3;mso-padding-alt:10px 10px 10px 10px;text-align:center;text-decoration:=
+none;text-transform:none;background:#CFA958;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:inline-block; backgro=
+und:#CFA958; font-family:Arial; font-size:18px; font-style:normal; font-wei=
+ght:700; line-height:1.3; letter-spacing:0; margin:0; text-transform:none; =
+padding:10px 10px 10px 10px; mso-padding-alt:0; border-radius:5px" target=
+=3D"_blank" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_2=
+3">
+              Shop now
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td></tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if true]></td><![endif]-->
+<!--[if true]><td width=3D"33.333333333333336%" style=3D"vertical-align:top=
+;""><![endif]-->
+<!--[if !true]><!--><div class=3D"kl-product-cell-stack" style=3D"display:t=
+able-cell;vertical-align:top;font-size:0;width:33.333333333333336%;"><!--<!=
+[endif]-->
+<table cellpadding=3D"0" cellspacing=3D"0" height=3D"100%" role=3D"presenta=
+tion" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td style=3D"font-size:0px;padding:10px 10px 10px 10px;word-break:break-wor=
+d;vertical-align:top;">
+<table align=3D"left" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" clas=
+s=3D"kl-product-subblock" style=3D"table-layout:fixed;height:100%;" width=
+=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center">
+<a style=3D"color:#D3A943; text-decoration:underline" href=3D"https://ctrk.=
+klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_24">
+<img alt=3D"Image of Maker's Mark &quot;Nikolai's Blend&quot; Private Selec=
+tion Bourbon Whisky" src=3D"https://cdn.shopify.com/s/files/1/0363/8621/fil=
+es/Maker_s_Mark_Nikolai_s_Blend_Private_Selection_Bourbon_Whisky.jpg?v=3D17=
+44935461" style=3D"border:0; height:auto; line-height:100%; max-width:100%;=
+ outline:none; text-decoration:none; display:block; width:auto; max-height:=
+125px" width=3D"176">
+</a>
+</td>
+</tr>
+<tr><td align=3D"center"><table align=3D"center"><tbody><tr><td align=3D"ce=
+nter" style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:700;font-=
+style:Normal;text-align:center;letter-spacing:0px;padding-top:5px;padding-b=
+ottom:0px;line-height:1.3;"><a style=3D"color:#2E2F3F; text-decoration:unde=
+rline; font-family:&quot;Josefin Sans&quot;, &quot;Century Gothic&quot;, Ce=
+nturyGothic, AppleGothic, sans-serif; font-size:18px; font-weight:700; font=
+-style:Normal; text-align:center; letter-spacing:0; padding-top:5px; paddin=
+g-bottom:0; line-height:1.3" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3P=
+AYV6C8VQ99PQ031_25">Maker's Mark "Nikolai's Blend" Private Selection Bourbo=
+n Whisky</a></td></tr></tbody></table></td></tr>
+<tr>
+<td align=3D"center">
+<table align=3D"center">
+<tbody><tr>
+<td align=3D"center">
+<span style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:400;font-=
+style:Normal;text-align:center;letter-spacing:0px;padding-top:5px;padding-b=
+ottom:0px;padding-left:1.5px;padding-right:1.5px;line-height:1.3;display:in=
+line-block;">
+                      $60.00
+                  </span>
+<span style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:400;font-=
+style:Normal;text-decoration:line-through;letter-spacing:0px;padding-top:5p=
+x;padding-bottom:0px;padding-left:1.5px;padding-right:1.5px;line-height:1.3=
+;display:inline-block;">
+                    $75.00
+                  </span></td>
+</tr>
+</tbody></table></td>
+</tr>
+<tr><td style=3D"height:100%;"></td></tr>
+<tr><td align=3D"center" style=3D"padding-top:9px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#CFA958" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:18px;font-style:normal;font-weight:700;letter-spacing:0px;line-height=
+:1.3;mso-padding-alt:10px 10px 10px 10px;text-align:center;text-decoration:=
+none;text-transform:none;background:#CFA958;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:inline-block; backgro=
+und:#CFA958; font-family:Arial; font-size:18px; font-style:normal; font-wei=
+ght:700; line-height:1.3; letter-spacing:0; margin:0; text-transform:none; =
+padding:10px 10px 10px 10px; mso-padding-alt:0; border-radius:5px" target=
+=3D"_blank" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_2=
+6">
+              Shop now
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td></tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if true]></td><![endif]-->
+<!--[if true]><td width=3D"33.333333333333336%" style=3D"vertical-align:top=
+;""><![endif]-->
+<!--[if !true]><!--><div class=3D"kl-product-cell-stack" style=3D"display:t=
+able-cell;vertical-align:top;font-size:0;width:33.333333333333336%;"><!--<!=
+[endif]-->
+<table cellpadding=3D"0" cellspacing=3D"0" height=3D"100%" role=3D"presenta=
+tion" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td style=3D"font-size:0px;padding:10px 10px 10px 10px;word-break:break-wor=
+d;vertical-align:top;">
+<table align=3D"left" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" clas=
+s=3D"kl-product-subblock" style=3D"table-layout:fixed;height:100%;" width=
+=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center">
+<a style=3D"color:#D3A943; text-decoration:underline" href=3D"https://ctrk.=
+klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_27">
+<img alt=3D"Image of George Dickel 15 Year Old Single Barrel &quot;Blackwel=
+l's Barrel&quot; Tennessee Whisky " src=3D"https://cdn.shopify.com/s/files/=
+1/0363/8621/products/George_Dickel_15_Years_Old_Blackwell_s_Barrel_Tennesse=
+e_Whisky.jpg?v=3D1787004121" style=3D"border:0; height:auto; line-height:10=
+0%; max-width:100%; outline:none; text-decoration:none; display:block; widt=
+h:auto; max-height:125px" width=3D"176">
+</a>
+</td>
+</tr>
+<tr><td align=3D"center"><table align=3D"center"><tbody><tr><td align=3D"ce=
+nter" style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Century Gothic', =
+CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-weight:700;font-=
+style:Normal;text-align:center;letter-spacing:0px;padding-top:5px;padding-b=
+ottom:0px;line-height:1.3;"><a style=3D"color:#2E2F3F; text-decoration:unde=
+rline; font-family:&quot;Josefin Sans&quot;, &quot;Century Gothic&quot;, Ce=
+nturyGothic, AppleGothic, sans-serif; font-size:18px; font-weight:700; font=
+-style:Normal; text-align:center; letter-spacing:0; padding-top:5px; paddin=
+g-bottom:0; line-height:1.3" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3P=
+AYV6C8VQ99PQ031_28">George Dickel 15 Year Old Single Barrel "Blackwell's Ba=
+rrel" Tennessee Whisky </a></td></tr></tbody></table></td></tr>
+<tr>
+<td align=3D"center">
+<table align=3D"center">
+<tbody><tr>
+<td align=3D"center" style=3D"color:#2E2F3F;font-family:'Josefin Sans', 'Ce=
+ntury Gothic', CenturyGothic, AppleGothic, sans-serif;font-size:18px;font-w=
+eight:400;font-style:Normal;text-align:center;letter-spacing:0px;padding-to=
+p:5px;padding-bottom:0px;padding-left:1.5px;padding-right:1.5px;line-height=
+:1.3;display:inline-block;">$55.00</td>
+</tr>
+</tbody></table></td>
+</tr>
+<tr><td style=3D"height:100%;"></td></tr>
+<tr><td align=3D"center" style=3D"padding-top:9px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:separate;line-height:100%;">
+<tbody><tr>
+<td align=3D"center" bgcolor=3D"#CFA958" role=3D"presentation" style=3D"bor=
+der:none;border-radius:5px;color:#FFFFFF;cursor:auto;font-family:Arial;font=
+-size:18px;font-style:normal;font-weight:700;letter-spacing:0px;line-height=
+:1.3;mso-padding-alt:10px 10px 10px 10px;text-align:center;text-decoration:=
+none;text-transform:none;background:#CFA958;" valign=3D"middle">
+<a style=3D"color:#FFF; text-decoration:none; display:inline-block; backgro=
+und:#CFA958; font-family:Arial; font-size:18px; font-style:normal; font-wei=
+ght:700; line-height:1.3; letter-spacing:0; margin:0; text-transform:none; =
+padding:10px 10px 10px 10px; mso-padding-alt:0; border-radius:5px" target=
+=3D"_blank" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_2=
+9">
+              Shop now
+            </a>
+</td>
+</tr>
+</tbody></table>
+</td></tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]--></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_30">
+<img alt=3D"Sip Ship" src=3D"https://cdn.klaviyomail.com/company/AfFq68/ima=
+ges/50f70539-9a02-46a9-8738-b45b2c6b6b2b.png" style=3D"border:0; height:aut=
+o; line-height:100%; max-width:100%; outline:none; text-decoration:none; di=
+splay:block; font-size:13px; width:100%" title=3D"Sip Ship" width=3D"600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"kl-img-base-auto-width" style=3D"border:0;padding:0px 0px 0px =
+0px;width:600px;" valign=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_31">
+<img alt=3D"Sip Smarter" src=3D"https://cdn.klaviyomail.com/company/AfFq68/=
+images/357e693d-48e8-4cd1-890b-f37c5d107e13.png" style=3D"border:0; height:=
+auto; line-height:100%; max-width:100%; outline:none; text-decoration:none;=
+ display:block; font-size:13px; width:100%" title=3D"Sip Smarter" width=3D"=
+600">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#3F3E50" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#3F3E50;background-color:#3F3E50;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#3F3E50;background-color:#3F3E50;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:30px=
+;padding-left:0px;padding-right:0px;padding-top:30px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding" style=3D"padding-left:0; padding-right:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:18=
+px;padding-bottom:5px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-text" style=3D"font-size:0px;padding:0px;p=
+adding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-b=
+reak:break-word;">
+<div style=3D"font-family:'Josefin Sans', 'Century Gothic', CenturyGothic, =
+AppleGothic, sans-serif;font-size:18px;font-style:Normal;font-weight:400;le=
+tter-spacing:0px;line-height:1.3;text-align:center;color:#2E2F3F;"><h3 styl=
+e=3D"color:#2E2F3F; font-family:&quot;Josefin Sans&quot;, &quot;Century Got=
+hic&quot;, CenturyGothic, AppleGothic, sans-serif; font-size:24px; font-sty=
+le:Normal; font-weight:700; letter-spacing:0; line-height:1.3; margin:0; ma=
+rgin-bottom:0; text-align:center"><span style=3D"color: #ffffff;">CONNECT W=
+ITH US</span></h3></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:5px;padding-right:9p=
+x;padding-bottom:15px;padding-left:9px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td>
+<div style=3D"width:100%;text-align:center">
+<!--[if true]><table style=3D"all:unset;opacity:0;" border=3D"0" cellpaddin=
+g=3D"0" cellspacing=3D"0" ><tr><![endif]-->
+<!--[if !true]><!--><div class=3D"" style=3D"display:inline-block;padding-r=
+ight:15px;"><!--<![endif]-->
+<!--[if true]><td style=3D"padding-right:15px;"><![endif]-->
+<div style=3D"text-align: center;">
+<a style=3D"color:#D3A943; text-decoration:underline" target=3D"_blank" hre=
+f=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_32">
+<img alt=3D"Twitter" src=3D"https://d3k81ch9hvuctc.cloudfront.net/company/V=
+hUGJt/images/5d44d9fc-ce15-4f03-9b27-3bc94cdc43d5.png" style=3D"border:0; h=
+eight:auto; line-height:100%; max-width:100%; outline:none; text-decoration=
+:none; width:24px" width=3D"24">
+</a>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if !true]><!--><div class=3D"" style=3D"display:inline-block;padding-r=
+ight:15px;"><!--<![endif]-->
+<!--[if true]><td style=3D"padding-right:15px;"><![endif]-->
+<div style=3D"text-align: center;">
+<a style=3D"color:#D3A943; text-decoration:underline" target=3D"_blank" hre=
+f=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_33">
+<img alt=3D"Facebook" src=3D"https://d3k81ch9hvuctc.cloudfront.net/company/=
+VhUGJt/images/021e361f-4d1a-4027-a864-4d38bfff0cb5.png" style=3D"border:0; =
+height:auto; line-height:100%; max-width:100%; outline:none; text-decoratio=
+n:none; width:24px" width=3D"24">
+</a>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if !true]><!--><div class=3D"" style=3D"display:inline-block;padding-r=
+ight:15px;"><!--<![endif]-->
+<!--[if true]><td style=3D"padding-right:15px;"><![endif]-->
+<div style=3D"text-align: center;">
+<a style=3D"color:#D3A943; text-decoration:underline" target=3D"_blank" hre=
+f=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ031_34">
+<img alt=3D"Instagram" src=3D"https://d3k81ch9hvuctc.cloudfront.net/company=
+/VhUGJt/images/a3d5b52f-ab1a-462d-91c2-a15f17e68427.png" style=3D"border:0;=
+ height:auto; line-height:100%; max-width:100%; outline:none; text-decorati=
+on:none; width:24px" width=3D"24">
+</a>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if !true]><!--><div class=3D"" style=3D"display:inline-block;"><!--<![=
+endif]-->
+<!--[if true]><td style=3D""><![endif]-->
+<div style=3D"text-align: center;">
+<a href=3D"mailto:cheers@blackwellswines.com" style=3D"color:#D3A943; text-=
+decoration:underline" target=3D"_blank">
+<img alt=3D"Custom" src=3D"https://d3k81ch9hvuctc.cloudfront.net/company/Vh=
+UGJt/images/34d03ec4-8ebe-44ad-9935-b30fe8300248.png" style=3D"border:0; he=
+ight:auto; line-height:100%; max-width:100%; outline:none; text-decoration:=
+none; width:24px" width=3D"24">
+</a>
+</div>
+<!--[if true]></td><![endif]-->
+<!--[if !true]><!--></div><!--<![endif]-->
+<!--[if true]></tr></table><![endif]-->
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:9px;padding-right:18=
+px;padding-bottom:9px;padding-left:18px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-text" style=3D"font-size:0px;padding:0px;p=
+adding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-b=
+reak:break-word;">
+<div style=3D"font-family:'Josefin Sans', 'Century Gothic', CenturyGothic, =
+AppleGothic, sans-serif;font-size:18px;font-style:Normal;font-weight:400;le=
+tter-spacing:0px;line-height:1.3;text-align:center;color:#2E2F3F;"><p style=
+=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-b=
+ottom:0; text-align:center; line-height:24px"><span style=3D"color: #ffffff=
+; font-size: 14px;">=C2=A9 2026 Blackwell's Wines &amp; Spirits. All Rights=
+ Reserved<br>5620 Geary Blvd San Francisco, CA 94121</span></p></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper" sty=
+le=3D"font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:=
+100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:0px;padding-right:0p=
+x;padding-bottom:0px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-image" style=3D"font-size:0px;word-break:b=
+reak-word;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"border-col=
+lapse:collapse;border-spacing:0px;">
+<tbody>
+<tr>
+<td class=3D"" style=3D"border:0;padding:0px 0px 0px 0px;width:240px;" vali=
+gn=3D"top">
+<a class=3D"kl-img-link" style=3D"color:#D3A943; text-decoration:underline;=
+ display:block" href=3D"https://ctrk.klclick.com/l/01MAA7A9D3PAYV6C8VQ99PQ0=
+31_35">
+<img alt=3D"Payment Method" src=3D"https://d3k81ch9hvuctc.cloudfront.net/co=
+mpany/AfFq68/images/9546a1dc-6464-43c1-a7bc-4e83da0d9fee.png" style=3D"bord=
+er:0; height:auto; line-height:100%; max-width:100%; outline:none; text-dec=
+oration:none; display:block; font-size:13px; width:100%" title=3D"Payment M=
+ethod" width=3D"240">
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cl=
+ass=3D"kl-section" role=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td>
+<!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" class=3D"kl-section-outlook" style=3D"width:600px;" width=
+=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-height-ru=
+le:exactly;"><![endif]-->
+<div style=3D"margin:0px auto;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"width:100%;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><table align=3D"center" border=3D"0" cellpadding=3D"0"=
+ cellspacing=3D"0" class=3D"" style=3D"width:600px;" width=3D"600" bgcolor=
+=3D"#ffffff" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-heigh=
+t-rule:exactly;"><![endif]-->
+<div style=3D"background:#ffffff;background-color:#ffffff;margin:0px auto;b=
+order-radius:0px 0px 0px 0px;max-width:600px;">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" ro=
+le=3D"presentation" style=3D"background:#ffffff;background-color:#ffffff;wi=
+dth:100%;border-radius:0px 0px 0px 0px;">
+<tbody>
+<tr>
+<td style=3D"direction:ltr;font-size:0px;padding:20px 0;padding-bottom:0px;=
+padding-left:0px;padding-right:0px;padding-top:0px;text-align:center;">
+<!--[if mso | IE]><table role=3D"presentation" border=3D"0" cellpadding=3D"=
+0" cellspacing=3D"0"><![endif]-->
+<div class=3D"content-padding kl-last" style=3D"padding-left:0; padding-rig=
+ht:0; padding-bottom:0">
+<!--[if true]><table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" width=
+=3D"600" style=3D"width:600px;direction:ltr"><tr><![endif]-->
+<div class=3D"kl-row colstack" style=3D"display:table;table-layout:fixed;wi=
+dth:100%;">
+<!--[if true]><td style=3D"vertical-align:top;width:600px;"><![endif]-->
+<div class=3D"kl-column" style=3D"display:table-cell;vertical-align:top;wid=
+th:100%;">
+<div class=3D"mj-column-per-100 mj-outlook-group-fix component-wrapper kl-t=
+ext-table-layout" style=3D"font-size:0px;text-align:left;direction:ltr;vert=
+ical-align:top;width:100%;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"width:100%;" width=3D"100%">
+<tbody>
+<tr>
+<td class=3D"" style=3D"vertical-align:top;padding-top:15px;padding-right:0=
+px;padding-bottom:15px;padding-left:0px;">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"" width=3D"100%">
+<tbody>
+<tr>
+<td align=3D"center" class=3D"kl-text" style=3D"font-size:0px;padding:0px;p=
+adding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-b=
+reak:break-word;">
+<div style=3D"font-family:'Josefin Sans', 'Century Gothic', CenturyGothic, =
+AppleGothic, sans-serif;font-size:12px;font-style:Normal;font-weight:400;le=
+tter-spacing:0px;line-height:1.3;text-align:center;color:#727272;"><p style=
+=3D"margin-bottom:0; margin-left:0; margin-right:0; margin-top:0; padding-b=
+ottom:0">No longer want to receive these emails? <a class=3D"unsubscribe-li=
+nk" clicktracking=3D"off" style=3D"color:#D3A943;font-weight:normal;text-de=
+coration:underline;" href=3D"https://manage.kmail-lists.com/subscriptions/u=
+nsubscribe?a=3DAfFq68&amp;c=3D01FMK4TN8VTAWHRY8FC9GPFWP6&amp;k=3D4620505515=
+ac34e02683c07769bc8c64&amp;st=3DgAAAAABrKA2WPgQm8KZtDA6jmhaQULHyjclOK0UMGZQ=
+f3so8GygP2wONQ4x7tTYAK8beuyHAdj1Hv4CEnkILbBzlGxUsfBHEA90nCxADGh_I21bYx1lqqS=
+o%3D&amp;m=3D01MA75457G6BCJAGNQPCDWMP1V&amp;r=3D01MAA75Y90FRT4WZ4VYQ1YQC0W"=
+>Unsubscribe</a>.</p></div>
+</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!--[if true]></td><![endif]-->
+</div>
+<!--[if true]></tr></table><![endif]-->
+</div>
+<!--[if mso | IE]></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<img src=3D"https://ctrk.klclick.com/o/01MAA7A9D3PAYV6C8VQ99PQ031" alt=3D""=
+ width=3D"1" height=3D"1" border=3D"0" style=3D"height:1px !important;width=
+:1px !important;border-width:0 !important;margin-top:0 !important;margin-bo=
+ttom:0 !important;margin-right:0 !important;margin-left:0 !important;paddin=
+g-top:0 !important;padding-bottom:0 !important;padding-right:0 !important;p=
+adding-left:0 !important;"/>
+
+</body></html>
+--03ab74dbbd42f1286be7e8adb905b7aecc83712af59dec093fcdf0bd137b--
+
