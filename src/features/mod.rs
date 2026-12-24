@@ -410,6 +410,15 @@ pub fn is_established_self_contained_sender(context: &MailContext) -> bool {
 /// Unlike [`is_established_self_contained_sender`] this says nothing about links or
 /// attachments. An unknown age (no WHOIS result) never qualifies.
 pub fn is_authenticated_established_sender(context: &MailContext) -> bool {
+    is_authenticated_sender_since(context, ESTABLISHED_DOMAIN_MIN_AGE_DAYS)
+}
+
+/// Domains younger than this are treated as throwaway where the question is only whether the
+/// domain was registered to send spam, not whether it is a long-standing business.
+pub const THROWAWAY_DOMAIN_MAX_AGE_DAYS: u32 = 365;
+
+/// [`is_authenticated_established_sender`] with a caller-chosen minimum domain age.
+pub fn is_authenticated_sender_since(context: &MailContext, min_age_days: u32) -> bool {
     let age = match context.sender_domain_age_days {
         Some(a) => a,
         None => {
@@ -417,7 +426,7 @@ pub fn is_authenticated_established_sender(context: &MailContext) -> bool {
             return false;
         }
     };
-    if age < ESTABLISHED_DOMAIN_MIN_AGE_DAYS {
+    if age < min_age_days {
         return false;
     }
     let from_domain = match from_registrable_domain(context) {

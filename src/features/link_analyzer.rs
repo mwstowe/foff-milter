@@ -979,6 +979,18 @@ impl LinkAnalyzer {
             }
         }
 
+        // A verified sender (aligned DKIM, aged domain) may link to its parent company's
+        // domain given as its Reply-To (eufyMake mailing as news.eufylife.com, Reply-To anker.com)
+        if crate::features::is_authenticated_established_sender(context) {
+            if let Some(reply_to) =
+                crate::features::get_header_case_insensitive(&context.headers, "Reply-To")
+            {
+                if let Some(domain) = self.extract_domain_from_sender(reply_to) {
+                    domains.push(domain);
+                }
+            }
+        }
+
         domains
     }
 

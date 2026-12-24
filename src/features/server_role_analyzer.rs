@@ -30,7 +30,6 @@ impl ServerRoleAnalyzer {
         ];
 
         let suspicious_domain_patterns = vec![
-            Regex::new(r"^[a-z0-9]{6,10}\.(com|net|org|name)$").unwrap(), // Random alphanumeric
             Regex::new(r"^[a-z]+\d+\.(shop|space|click)$").unwrap(), // Word + numbers + suspicious TLD
             Regex::new(r"^tc\d+\.shop$").unwrap(),                   // tc25.shop pattern
             Regex::new(r"^[a-z]+zens?\.(shop|space)$").unwrap(),     // arcticzens.shop pattern
@@ -170,6 +169,9 @@ impl ServerRoleAnalyzer {
                 return true;
             }
         }
+        if Self::is_random_alphanumeric_domain(&domain_lower) {
+            return true;
+        }
 
         // Check for spam-keyword compound domains (e.g., seniorshoppingtips.com)
         let name = domain_lower.split('.').next().unwrap_or("");
@@ -185,6 +187,27 @@ impl ServerRoleAnalyzer {
         }
 
         false
+    }
+
+    /// A 6-10 character name that mixes letters and digits, or has no vowel at all
+    /// ("x7k2p9qz.com", "xzkvtq.net"), as opposed to a short dictionary name like
+    /// "gentoo.org" or "xfinity.com".
+    fn is_random_alphanumeric_domain(domain: &str) -> bool {
+        let Some((label, tld)) = domain.split_once('.') else {
+            return false;
+        };
+        if !matches!(tld, "com" | "net" | "org" | "name")
+            || !(6..=10).contains(&label.len())
+            || !label
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        {
+            return false;
+        }
+        let has_digit = label.chars().any(|c| c.is_ascii_digit());
+        let has_letter = label.chars().any(|c| c.is_ascii_lowercase());
+        let has_vowel = label.chars().any(|c| "aeiouy".contains(c));
+        (has_digit && has_letter) || !has_vowel
     }
 
     fn should_reduce_auth_bonus(&self, context: &MailContext) -> (bool, String) {
@@ -257,5 +280,34 @@ impl FeatureExtractor for ServerRoleAnalyzer {
 
     fn name(&self) -> &str {
         "server_role_analyzer"
+    }
+}
+
+#[cfg(test)]
+mod domain_pattern_tests {
+    use super::ServerRoleAnalyzer;
+
+    #[test]
+    fn random_names_are_flagged_dictionary_names_are_not() {
+        for random in ["x7k2p9qz.com", "abc123def.net", "xzkvtq.org", "qwrtpsd.com"] {
+            assert!(
+                ServerRoleAnalyzer::is_random_alphanumeric_domain(random),
+                "{random}"
+            );
+        }
+        for plain in [
+            "gentoo.org",
+            "xfinity.com",
+            "mozilla.org",
+            "eufy.com",
+            "toolonganame1.com",
+            "short.net",
+            "gentoo.shop",
+        ] {
+            assert!(
+                !ServerRoleAnalyzer::is_random_alphanumeric_domain(plain),
+                "{plain}"
+            );
+        }
     }
 }

@@ -2373,6 +2373,24 @@ impl FeatureExtractor for ContextAnalyzer {
             }
         }
 
+        // SEO cold solicitation: "your site isn't ranking, I can put it on Google's first page,
+        // may I send a price". Needs the target (your site), the ranking claim and an offer.
+        {
+            let target = crate::static_regex!(r"\byour\s+(?:web)?site\b");
+            let claim = crate::static_regex!(
+                r"(?:not|isn['\u{2019}]t|aren['\u{2019}]t)\s+ranking|(?:1st|first)\s+page\s+(?:of|on)\s+google|google['\u{2019}]s\s+(?:1st|first)\s+page|rank\s+(?:you|your\s+(?:web)?site)\s+(?:on|in|at)\s+(?:the\s+)?(?:top|first|1st)"
+            );
+            let offer =
+                crate::static_regex!(r"\b(?:price|pricing|quotation|quote|package|proposal)\b");
+            if target.is_match(&combined_text)
+                && claim.is_match(&combined_text)
+                && offer.is_match(&combined_text)
+            {
+                total_score += 60;
+                all_evidence.push("SEO service cold solicitation".to_string());
+            }
+        }
+
         // Paid promotion / business associate disclosure (stock pump, affiliate spam)
         {
             let body_lower = body.to_lowercase();
@@ -3022,7 +3040,7 @@ impl FeatureExtractor for ContextAnalyzer {
         // Prize notification subjects
         if let Some(subject) = context.subject.as_deref() {
             let prize_subject_regex = crate::static_regex!(
-                r"(?i)\b(awaits|claim.*from|congratulations.*[a-z]+|winner.*notification)\b"
+                r"(?i)\b((prize|reward|gift|winnings|package|refund|parcel)\b[^.]{0,30}\bawaits?|claim.*from|congratulations.*[a-z]+|winner.*notification)\b"
             );
             if prize_subject_regex.is_match(subject) {
                 total_score += 25;

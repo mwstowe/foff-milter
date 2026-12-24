@@ -463,6 +463,9 @@ impl AuthenticationAnalyzer {
                 let reply_to_domain = self.extract_domain(reply_to);
 
                 if from_domain != reply_to_domain
+                    && !reply_to_domain
+                        .as_deref()
+                        .is_some_and(is_undeliverable_domain)
                     && !crate::features::is_authenticated_established_sender(context)
                 {
                     // Check for legitimate domain relationships
@@ -977,6 +980,16 @@ impl FeatureExtractor for AuthenticationFeature {
             evidence.push("DKIM-authenticated organizational identity via trusted ESP".to_string());
         }
 
+        // Blocker evidence for a sender whose identity is established: aligned DKIM on a
+        // domain at least three years old. Declarative rules keyed on boilerplate wording
+        // ("recent changes to your account") use it to skip real brand notices.
+        if crate::features::is_authenticated_established_sender(context) {
+            evidence.push(
+                "Authenticated established sender: aligned DKIM, domain at least three years old"
+                    .to_string(),
+            );
+        }
+
         // Blocker evidence for an established, self-contained sender (aged domain, DKIM
         // aligned with From, no attachments, only own-domain links). Lets declarative
         // invoice/billing rules skip real vendor mail that isn't on any allow-list.
@@ -995,8 +1008,10 @@ impl FeatureExtractor for AuthenticationFeature {
         // A verified sender (aligned DKIM, aged domain) may send as a person ("Gary" at the
         // shop), but not as another identity.
         let has_identity_mismatch = self.detect_identity_mismatch(context)
-            && !(crate::features::is_authenticated_established_sender(context)
-                && crate::features::display_name_matches_address(context));
+            && !(crate::features::is_authenticated_sender_since(
+                context,
+                crate::features::THROWAWAY_DOMAIN_MAX_AGE_DAYS,
+            ) && crate::features::display_name_matches_address(context));
 
         // Check for suspicious domains that shouldn't get authentication bonuses
         let sender_domain = context
@@ -1346,5 +1361,26 @@ mod tests {
         assert!(analyzer.should_have_dkim("gmail.com"));
         assert!(analyzer.should_have_dkim("sendgrid.net"));
         assert!(analyzer.should_have_spf("example.com"));
+    }
+}
+
+/// A Reply-To domain that cannot receive mail by design (`.invalid` and `localhost` are
+/// reserved for this), as used by "do not reply" senders.
+fn is_undeliverable_domain(domain: &str) -> bool {
+    let domain = domain.trim().to_lowercase();
+    domain == "localhost" || domain.ends_with(".invalid") || domain.ends_with(".localhost")
+}
+
+#[cfg(test)]
+mod undeliverable_domain_tests {
+    use super::is_undeliverable_domain;
+
+    #[test]
+    fn reserved_names_cannot_receive_mail() {
+        assert!(is_undeliverable_domain("localhost.invalid"));
+        assert!(is_undeliverable_domain("localhost"));
+        assert!(is_undeliverable_domain("x.INVALID"));
+        assert!(!is_undeliverable_domain("invalid.example.com"));
+        assert!(!is_undeliverable_domain("anker.com"));
     }
 }

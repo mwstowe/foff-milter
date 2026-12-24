@@ -1883,6 +1883,8 @@ impl FeatureExtractor for SenderAlignmentAnalyzer {
                             && reply_to_root != "unknown"
                             && !is_legitimate_service
                             && !is_trusted_esp
+                            && !reply_to_domain.ends_with(".invalid")
+                            && reply_to_domain != "localhost"
                             && !crate::features::is_authenticated_established_sender(context)
                         {
                             score += 40;

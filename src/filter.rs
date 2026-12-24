@@ -10930,9 +10930,18 @@ impl FilterEngine {
         // for system/cron mail, or an app's contact form mailing its support address).
         // This covers every domain we host, not just our own. The origin check below,
         // which rests on the connecting IP, is what keeps outside hosts from claiming it.
+        // A relayed app may also use its own envelope domain while writing From: as one of
+        // ours (WordPress mailing the site owner as wordpress@alpha.example).
+        let from_domain = context
+            .from_header
+            .as_deref()
+            .and_then(|f| RE_EMAIL_ADDR.find(f))
+            .and_then(|m| m.as_str().rsplit('@').next().map(str::to_lowercase));
         let domains_match = Self::recipient_domains(context).iter().any(|recipient| {
-            actual_sender_domain == *recipient
-                || actual_sender_domain.ends_with(&format!(".{recipient}"))
+            [Some(&actual_sender_domain), from_domain.as_ref()]
+                .into_iter()
+                .flatten()
+                .any(|d| d == recipient || d.ends_with(&format!(".{recipient}")))
         });
         if !domains_match {
             return false;
@@ -12257,6 +12266,23 @@ mod same_server_tests {
                 .is_same_server_email(&contact_form("127.0.0.1"))
                 .await
         );
+    }
+
+    #[tokio::test]
+    async fn an_app_writing_as_one_of_our_domains_is_same_server() {
+        let mut context = contact_form("127.0.0.1");
+        context.headers.insert(
+            "Return-Path".to_string(),
+            "<no-reply@elsewhere.example>".to_string(),
+        );
+        context
+            .headers
+            .insert("To".to_string(), "queued@app.example".to_string());
+        context.from_header = Some("WordPress <wordpress@alpha.app.example>".to_string());
+        assert!(engine().is_same_server_email(&context).await);
+        // The same headers from an outside host are not exempt
+        context.client_ip = Some("203.0.113.9".parse().unwrap());
+        assert!(!engine().is_same_server_email(&context).await);
     }
 
     #[tokio::test]
